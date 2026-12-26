@@ -33,19 +33,33 @@ It is free for public repos, without a card, and its config is `.coderabbit.yaml
 A repo with less than 10 stars gets no review by itself, so our agents ask for it.
 Its [free limit](https://docs.coderabbit.ai/management/plans) is 1 to 10 reviews an hour, depending on the stars.
 We got about one.
-A new account also starts with a trial of the paid plan, ours until 2027-01-08. Look then whether it still answers.
+A new account also starts with a trial of the paid plan, ours until 2027-01-08.
+Look then whether it still answers.
 
 ## Kodus, for every pull request
 
 It has no limit, because we pay the AI model with our own key from OpenRouter.
 Its config is `kodus-config.yml`.
 It approves when it finds no risk and none of its findings is open, and it asks for changes only when a finding is critical.
-We are on a trial of the paid plan until about 2027-01-01, and use it to compare two models:
+We are on a trial of the paid plan until about 2027-01-01, and use it to compare models:
 
 | Model | Reviews | After the trial |
 | --- | --- | --- |
 | Mistral 5 Flash | Changes in which Kodus finds no risk | All of them |
 | Kimi K3.1 Pro, in the deeper "heavy" mode | Changes in which Kodus finds a risk, by the rules in our config | None, because risk and heavy mode need the paid plan |
+| DeepSeek V4.1 Flash 1214 | Only when another model fails | The same |
+
+The [benchmark of Kodus](https://codereviewbench.com/leaderboard) uses the same tool as we do, with 250 known bugs.
+We looked on 2026-12-27:
+
+| Model | Bugs found, normal and heavy | Comments that are right | Cost of a review |
+| --- | --- | --- | --- |
+| Mistral 5 Flash | 43%, 53% | 71%, 58% | $0.14, $0.31 |
+| DeepSeek V4.1 Flash 1214 | 37%, 50% | 66%, 60% | $0.14, $0.32 |
+| Kimi K3.1 Pro | 51%, 56% | 75%, 64% | $1.24, $2.31 |
+
+Kimi K3.2 Flash is newer than the benchmark.
+We compare it with Mistral ourselves on the next pull request with real code.
 
 **When the trial ends, switch off its approvals** in `kodus-config.yml`.
 The free plan knows neither the risk nor the files that guard the repo, so it would approve everything without an open finding.
