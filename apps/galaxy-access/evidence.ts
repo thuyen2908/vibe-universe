@@ -28,7 +28,12 @@ async function download(which?: string): Promise<void> {
   // Under another name first, so that a download that stops halfway never counts as done.
   mkdirSync(join(reports, "github"), { recursive: true });
   const unfinished = mkdtempSync(`${folder}-unfinished-`);
-  await execa("gh", ["run", "download", run, "--dir", unfinished], { cwd: root, stdio: "inherit" });
+  // Not the joined report, because it is no zip and `gh` fails on it. It has nothing that these two do not have.
+  const wanted = ["--pattern", "web", "--pattern", "android"];
+  await execa("gh", ["run", "download", run, ...wanted, "--dir", unfinished], {
+    cwd: root,
+    stdio: "inherit",
+  });
   renameSync(unfinished, folder);
   const files = globSync("**/*", { cwd: folder }).filter((file) => statSync(join(folder, file)).isFile());
   console.log(`${folder}\n${files.map((file) => `  ${file}`).join("\n")}`);
