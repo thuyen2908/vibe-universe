@@ -37,6 +37,8 @@ export interface Element {
  */
 export class Phone {
   readonly device: string;
+  /** Called before a tap on a place without a text, so that a person can check the place. */
+  onTap: (x: number, y: number) => Promise<void> = async () => {};
   readonly #maestro;
   readonly #waiting = new Map<number, (answer: Answer) => void>();
   #lastId = 0;
@@ -74,6 +76,7 @@ export class Phone {
   }
 
   async tap(x: number, y: number): Promise<void> {
+    await this.onTap(x, y);
     await this.run({ tapOn: { point: `${Math.round(x)},${Math.round(y)}` } });
   }
 

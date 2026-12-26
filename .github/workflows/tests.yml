@@ -124,11 +124,26 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: mise run setup
+      # One step for each platform, because a platform that could not start has left nothing.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
         with:
-          path: reports
+          name: web
+          path: reports/web
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: android
+          path: reports/android
       - run: mise run report
+      # Not in a zip, so that the link opens it in the browser. Its file name is then also its name on GitHub.
+      - run: mv reports/report/index.html reports/galaxy-access.html
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
         with:
-          name: report
-          path: reports/report/index.html
+          path: reports/galaxy-access.html
+          archive: false
+      - name: Show the link to the report on the page of this run
+        run: echo "## 🎬 [Open the report with the videos]($LINK)" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          LINK: ${{ steps.upload.outputs.artifact-url }}

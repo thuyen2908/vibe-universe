@@ -48,13 +48,16 @@ When("I try to book {string} at {string}", async ({ page }, column: string, time
   await slot.scrollIntoViewIfNeeded();
 
   // On a past day every slot is refused, so a click on the wrong one would not be noticed.
-  const [row, head, cell] = await Promise.all([
-    times.filter({ hasText: time }).boundingBox(),
-    name.boundingBox(),
-    slot.boundingBox(),
-  ]);
-  expect(cell?.y, `the slot is next to ${time}`).toBeCloseTo(row?.y ?? Number.NaN, 0);
-  expect(cell?.x, `the slot is under ${column}`).toBeCloseTo(head?.x ?? Number.NaN, 0);
+  // The times move a moment later than the slots, so this looks again until both stand still.
+  await expect(async () => {
+    const [row, head, cell] = await Promise.all([
+      times.filter({ hasText: time }).boundingBox(),
+      name.boundingBox(),
+      slot.boundingBox(),
+    ]);
+    expect(cell?.y, `the slot is next to ${time}`).toBeCloseTo(row?.y ?? Number.NaN, 0);
+    expect(cell?.x, `the slot is under ${column}`).toBeCloseTo(head?.x ?? Number.NaN, 0);
+  }).toPass({ timeout: 10_000 });
   await slot.dblclick();
 });
 

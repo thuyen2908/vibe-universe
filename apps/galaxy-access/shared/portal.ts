@@ -22,6 +22,9 @@ export async function reclaimProfile(browser: Browser, profile: string): Promise
     const code = page.locator('input[name="activationCode"]');
     await expect(page.locator('input[name="computerName"]')).toHaveValue(profile);
     const before = await code.inputValue();
+    // No device has used the profile yet, so its code is still good, and there is nothing to clear.
+    if ((await page.locator('input[name="deviceId"]').inputValue()) === "" && before !== "") return before;
+
     await page.getByRole("button", { name: "Clear" }).click();
     await expect(code).not.toHaveValue(before);
     const fresh = await code.inputValue();

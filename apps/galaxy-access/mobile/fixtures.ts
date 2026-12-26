@@ -1,10 +1,11 @@
 import { writeFileSync } from "node:fs";
+import { setTimeout as wait } from "node:timers/promises";
 
 import { createBdd, test as base } from "playwright-bdd";
 
 import { Notes } from "../shared/notes.ts";
 import { reclaimProfile } from "../shared/portal.ts";
-import { adb, screenshot, useEmulator } from "./emulator.ts";
+import { adb, film, screenshot, useEmulator } from "./emulator.ts";
 import { installApp } from "./install.ts";
 import { Phone } from "./phone.ts";
 
@@ -35,10 +36,23 @@ export const test = base.extend<{ app: Phone; notes: Notes }, { phone: Phone }>(
   ],
 
   /** The app on its home page. It starts new for every test, so that no test sees the screen of another one. */
-  app: async ({ phone }, use) => {
+  app: async ({ phone }, use, testInfo) => {
     await phone.run({ launchApp: { stopApp: true } });
     await waitForHome(phone);
-    await use(phone);
+    const video = film(phone.device);
+    phone.onTap = async (x, y) => {
+      const body = circle(await screenshot(phone.device), x, y);
+      await testInfo.attach("It taps here", { body, contentType: "image/svg+xml" });
+    };
+    try {
+      await use(phone);
+      await wait(1500); // So that a person can read the last screen in the video.
+    } finally {
+      phone.onTap = async () => {};
+      const file = testInfo.outputPath("video.mp4");
+      await video.stop(file);
+      await testInfo.attach("Video", { path: file, contentType: "video/mp4" });
+    }
   },
 
   notes: [
@@ -75,6 +89,16 @@ async function activate(phone: Phone, code: string): Promise<void> {
   }
   await phone.run({ tapOn: "Start GalaxyPOS" });
   await waitForHome(phone);
+}
+
+/** A picture of the screen with a circle around the place. */
+function circle(png: Uint8Array, x: number, y: number): string {
+  const data = Buffer.from(png);
+  const [width, height] = [data.readUInt32BE(16), data.readUInt32BE(20)]; // Every PNG has its size there.
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">
+    <image href="data:image/png;base64,${data.toString("base64")}" width="${width}" height="${height}"/>
+    <circle cx="${x}" cy="${y}" r="45" fill="none" stroke="red" stroke-width="10"/>
+  </svg>`;
 }
 
 /** Like on the web, the technicians come last. */

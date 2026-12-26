@@ -48,8 +48,10 @@ We do not test it, but tests may need it before and after:
 - **After:** clean up what the test created.
 
 An activation code belongs to one POS profile and one device, and is a secret, like a PIN.
-To get a new one, open the profile in the portal, choose **Clear**, copy the new code, and choose **Save**.
-The device that used the profile before is then signed out.
+To get one, open the profile in the portal and look at **Device ID**:
+
+- **It is empty:** copy the activation code, and do not save. **Clear** is switched off then.
+- **It has a value:** choose **Clear**, copy the new code, and choose **Save**. The device that used the profile before is then signed out.
 
 Our Android tests do this by themselves at the start of every run, so each kind of computer has a profile of its own:
 

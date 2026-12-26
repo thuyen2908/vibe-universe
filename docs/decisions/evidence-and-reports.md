@@ -13,12 +13,26 @@ date: 2026-12-23
 Evidence in git would make the repo huge, and Linear [limits the size of files](../board.md#limits).
 Reports are public, because the repo is. So tests use only test stores with made-up customers, and a report never shows a password or a PIN.
 
+## See what a test does
+
+Every test leaves a video, also when it passes, so a person can check the work of an agent without running anything.
+
+1. Open the run "Tests" of the pull request on GitHub. At its top is a link to the report, which opens in the browser. You have to be signed in to GitHub.
+2. Choose a case. The videos and pictures are in it.
+
+| Platform | The video shows |
+| --- | --- |
+| Web | The step of the test case at the bottom, and the mouse where it clicks. It starts after the sign-in, with a few seconds of loading |
+| Android | The app from its home page on, after the activation. A tap on a place without a text also leaves a picture, "It taps here", with a red circle |
+
+A video shows what a test does, but not that it can fail. So the pull request also says how the test failed on purpose.
+
 ## What a failed web test leaves
 
 | File in `reports/web/files/<case>` | What it shows | On GitHub too? |
 | --- | --- | --- |
 | `what-happened.txt` | The steps, and between them the messages of the app and the errors of the server and the browser. No addresses and no logins | Yes, and on the page of the run |
-| `video.webm` | Everything after the sign-in | Yes |
+| `video-1.webm` | Everything after the sign-in | Yes |
 | `test-failed-1.png` | The screen at the end | Yes |
 | `error-context.md` | The text of the page at the end, for agents | Yes |
 | `trace.zip` | Every click, server call and message of the browser | **Never**. It holds the login |
@@ -33,7 +47,8 @@ Reports are public, because the repo is. So tests use only test stores with made
 | File in `reports/android/files/<case>` | What it shows | On GitHub too? |
 | --- | --- | --- |
 | `what-happened.txt` | The steps, with the time of each one, and the error | Yes, and on the page of the run |
-| `test-finished.png` | The screen at the end, also when the test passed | Yes |
+| `video.mp4` | The app from its home page on | Yes |
+| `test-finished.png` | The screen at the end | Yes |
 
 When the app could not be activated, there is only the message of the app, because a picture would show the activation code.
 
@@ -53,7 +68,7 @@ Everything is in the one folder `reports/`, whichever tool made it. Tools sugges
 
 ## How the report will look
 
-One run on GitHub makes one report for all platforms together. The last job of "Tests" joins the results, and the report is a file of the run, called `report`.
+One run on GitHub makes one report for all platforms together. The last job of "Tests" joins the results, and the report is a file of the run, called `galaxy-access.html`.
 GitHub Pages is not built yet, and also the choice of one platform in the report is not. Allure calls a platform an [environment](https://allurereport.org/docs/environments).
 A case with the same name on three platforms shows up as one case with three results.
 

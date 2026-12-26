@@ -28,6 +28,22 @@ export async function screenshot(device: string): Promise<Uint8Array> {
   return stdout;
 }
 
+/** Films the screen until `stop` is called, for 3 minutes at most. `stop` saves the video in `file`. */
+export function film(device: string): { stop: (file: string) => Promise<void> } {
+  const onPhone = "/sdcard/andromeda.mp4";
+  // Half the size of the screen, because the file goes into the report.
+  const options = ["--size", "1200x540", "--bit-rate", "2000000", onPhone];
+  const recorder = execa(adbProgram, ["-s", device, "shell", "screenrecord", ...options], { reject: false });
+  return {
+    async stop(file) {
+      // Only this signal lets it finish the file. Without that, the video cannot be opened.
+      await adb("-s", device, "shell", "pkill", "-INT", "screenrecord").catch(() => {}); // It ended by itself.
+      await recorder;
+      await adb("-s", device, "pull", onPhone, file);
+    },
+  };
+}
+
 /** Never picks a real phone, because tests install an app and change settings. */
 export function findEmulator(devices: string): string | undefined {
   return /^(emulator-\d+)\s+device$/m.exec(devices)?.[1];
