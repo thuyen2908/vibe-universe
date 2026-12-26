@@ -45,9 +45,9 @@ We are on a trial of the paid plan until about 2027-01-01, and use it to compare
 
 | Model | Reviews | After the trial |
 | --- | --- | --- |
-| Mistral 5 Flash | Changes in which Kodus finds no risk | All of them |
-| Kimi K3.1 Pro, in the deeper "heavy" mode | Changes in which Kodus finds a risk, by the rules in our config | None, because risk and heavy mode need the paid plan |
-| DeepSeek V4.1 Flash 1214 | Only when another model fails | The same |
+| Mistral 5 Flash | All changes. When Kodus finds a risk, by the rules in our config, in the deeper "heavy" mode | All of them, but without heavy mode, because risk and heavy mode need the paid plan |
+| DeepSeek V4.1 Flash 1214 | Only when Mistral fails | The same |
+| Kimi K3.1 Pro and Kimi K3.2 Flash | Only to compare them | None |
 
 The [benchmark of Kodus](https://codereviewbench.com/leaderboard) uses the same tool as we do, with 250 known bugs.
 We looked on 2026-12-27:
@@ -58,25 +58,39 @@ We looked on 2026-12-27:
 | DeepSeek V4.1 Flash 1214 | 37%, 50% | 66%, 60% | $0.14, $0.32 |
 | Kimi K3.1 Pro | 51%, 56% | 75%, 64% | $1.24, $2.31 |
 
+In heavy mode, Mistral finds almost as much as Kimi K3.1 Pro for a seventh of the price.
+So the owner chose it for both modes on 2026-12-27, until we have more numbers of our own.
 Kimi K3.2 Flash is newer than the benchmark.
-We compare it with Mistral ourselves on the next pull request with real code.
 
 **When the trial ends, switch off its approvals** in `kodus-config.yml`.
 The free plan knows neither the risk nor the files that guard the repo, so it would approve everything without an open finding.
 
 Kodus judges the risk by itself, and it can differ from what the agent wrote in the pull request.
 
-The first comparison, all on the same version of [pull request 19](https://github.com/thuyen2908/andromeda/pull/19):
+### Our own numbers
 
-| Reviewer | Right, and fixed | True, but too small to fix | Wrong | Time | Cost |
-| --- | --- | --- | --- | --- | --- |
-| CodeRabbit | 5 | 3 | 1 | 7 minutes | Free |
-| Kimi K3.1 Pro, heavy | 2 | 1 | 4 | 8 minutes | $1.14 |
-| Mistral 5 Flash | 3 | 1 | 0 | 3 minutes | $0.05 |
+| Pull request | Reviewer, in the order of the reviews | Right | True, but small | Wrong | Time | Cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| [19](https://github.com/thuyen2908/andromeda/pull/19) | CodeRabbit | 5 | 3 | 1 | 7 minutes | Free |
+| 19 | Kimi K3.1 Pro, heavy | 2 | 1 | 4 | 8 minutes | $1.14 |
+| 19 | Mistral 5 Flash | 3 | 1 | 0 | 3 minutes | $0.05 |
+| [22](https://github.com/thuyen2908/andromeda/pull/22) | Mistral 5 Flash | 1 | 1 | 2 | 6 minutes | Not known |
+| 22 | Mistral 5 Flash, heavy | 2 | 3 | 4 | 6.5 minutes | Not known |
+| 22 | Kimi K3.2 Flash | 0 | 1 | 5 | 8.5 minutes | Not known |
 
 Kodus also checks our own rules with Mistral, for about $0.06 to $0.10 per review.
-Mistral came last and could see the comments of the others, and one pull request proves little.
-So compare a few more before the trial ends.
+
+**These numbers are not fair to a model that came later.**
+Kodus [does not repeat](https://docs.kodus.io/en/how_to_use/code_review/learning/kody_learning) what it already said on the same pull request, whichever model said it.
+So Kimi K3.2 Flash could not name the leak of a code that Mistral had found before.
+
+Compare like this from now on, on the next three pull requests with real code:
+
+1. Before the first review, open a draft with the same changes for each other model, and add an empty commit with `[skip ci]`, so that the tests do not run twice.
+2. Choose the model in the panel of Kodus, then ask for the review in the draft with `@kody review --balanced`.
+3. Try every finding, add a line for each model to the table, and close the drafts.
+
+Then judge again, Kimi K3.2 Flash first.
 A model of the trial had three findings on another pull request, all wrong.
 So agents try a finding before they fix it.
 

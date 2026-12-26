@@ -42,14 +42,14 @@ It shows the person that the work is right, without running anything. A list of 
 
 | The work | Evidence |
 | --- | --- |
-| A test of the app | The link to the [report with the videos](decisions/evidence-and-reports.md) of the last run on GitHub, and the clicks to the video: "Choose the test, then Attachments, then Video". And one line about how it [failed on purpose](writing-tests.md#all-tests), because a video of a passing test cannot show that |
-| A test that fails because of the app | The same link, and the message of the app from `what-happened.txt` |
+| A test of the app | Name the comment "Open the report with the videos". GitHub writes it, and changes it after every run, so it always has the [newest videos](decisions/evidence-and-reports.md#see-what-a-test-does). And one line about how it [failed on purpose](writing-tests.md#all-tests), because a video of a passing test cannot show that |
+| A test that fails because of the app | The same comment, and the message of the app from `what-happened.txt` |
 | Scripts and setup | The output or the picture that shows it working, such as the page on GitHub |
 | Docs and skills | Nothing, when the change speaks for itself. The checks are on GitHub anyway |
 
 - **Do not repeat what GitHub shows**, such as "`mise run check` passes".
 - **The test runner makes the evidence.** Do not click through the app again to record it, because that costs a lot of AI usage and proves less than the test.
-- **Never commit evidence.** Link to the run that holds it. When you push again, change the link.
+- **Never commit evidence.** Link to the run that holds it.
 - **Never show a username, a password, a PIN or an activation code.** The repo is public. A trace stores what was typed, so never upload one.
 
 ## Draft or ready
