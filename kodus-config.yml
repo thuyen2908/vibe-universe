@@ -10,8 +10,24 @@ reviewCadence:
   type: manual
 runOnDraft: false
 
-# A person decides what is merged, see docs/pull-requests.md.
-pullRequestApprovalActive: false
+# Kodus may approve a change with a low risk, like CodeRabbit. It cannot merge, and a person decides what is merged.
+# Without the paid plan it knows no risk and no guard files, so switch this off when the trial ends.
+pullRequestApprovalActive: true
+approvalPolicies:
+  - id: low-risk
+    name: No finding is open, and Kodus found no risk
+    enabled: true
+# These files guard the repo. A person has to approve a change of them. The same list is in .coderabbit.yaml.
+approvalSensitivePaths:
+  - .coderabbit.yaml
+  - .github/**
+  - .devin/**
+  - hk.pkl
+  - kodus-config.yml
+  - .kody/**
+  - AGENTS.md
+# Only for critical findings. Kodus takes it back when their threads are closed.
+isRequestChangesActive: true
 
 # The description becomes the commit message, so Kody must not replace it.
 summary:

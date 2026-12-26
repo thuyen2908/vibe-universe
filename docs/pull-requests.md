@@ -111,7 +111,8 @@ Write the decision under "How I checked it", with the reason:
 - "Risk: low, only the wording of two pages."
 - "Risk: high, a shared step changed. It also gets CodeRabbit."
 
-Kodus never approves, so with a low risk the person who allows the merge also approves.
+Both tools can approve a low risk, and ask for changes.
+That is their opinion: the merge still needs a [yes from a person](#merge).
 A person can always ask for both reviews.
 
 ## Ask for a review

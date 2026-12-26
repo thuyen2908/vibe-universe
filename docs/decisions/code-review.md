@@ -38,13 +38,17 @@ A new account also starts with a trial of the paid plan, ours until 2027-01-08. 
 ## Kodus, for every pull request
 
 It has no limit, because we pay the AI model with our own key from OpenRouter.
-Its config is `kodus-config.yml`, and it never approves.
+Its config is `kodus-config.yml`.
+It approves when it finds no risk and none of its findings is open, and it asks for changes only when a finding is critical.
 We are on a trial of the paid plan until about 2027-01-01, and use it to compare two models:
 
 | Model | Reviews | After the trial |
 | --- | --- | --- |
 | Mistral 5 Flash | Changes in which Kodus finds no risk | All of them |
 | Kimi K3.1 Pro, in the deeper "heavy" mode | Changes in which Kodus finds a risk, by the rules in our config | None, because risk and heavy mode need the paid plan |
+
+**When the trial ends, switch off its approvals** in `kodus-config.yml`.
+The free plan knows neither the risk nor the files that guard the repo, so it would approve everything without an open finding.
 
 Kodus judges the risk by itself, and it can differ from what the agent wrote in the pull request.
 
