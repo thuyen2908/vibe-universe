@@ -7,7 +7,7 @@ date: 2026-12-23
 # Evidence stays out of git
 
 - Each run gets its own Allure report, with both kinds of test in it.
-- In the cloud, reports will go to GitHub Pages. Until then, the report and the evidence are files of the run in GitHub Actions, for 90 days at most.
+- In the cloud, reports will go to GitHub Pages. Until then, the report and the evidence are files of the run in GitHub Actions, for 30 days.
 - Locally, everything goes into `reports/`, which git ignores.
 
 Evidence in git would make the repo huge, and Linear [limits the size of files](../board.md#limits).
@@ -17,7 +17,9 @@ Reports are public, because the repo is. So tests use only test stores with made
 
 Every test leaves a video, also when it passes, so a person can check the work of an agent without running anything.
 
-1. Open the run "Tests" of the pull request on GitHub. At its top is a link to the report, which opens in the browser. You have to be signed in to GitHub.
+1. Open the link in the comment "Open the report with the videos" of the pull request.
+   GitHub changes this comment after every run, so it always leads to the newest videos.
+   You have to be signed in to GitHub.
 2. Choose a platform and a case.
    "Overview" has the steps, and "Attachments" has the video and the pictures.
 

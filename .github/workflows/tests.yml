@@ -51,6 +51,7 @@ jobs:
             reports/web/report/index.html
             reports/web/files
             reports/web/results
+          retention-days: 30
       - name: Show what happened in failed cases on the page of this run
         if: ${{ failure() && steps.search.outcome == 'success' }}
         run: node apps/galaxy-access/summary.ts web >> "$GITHUB_STEP_SUMMARY"
@@ -106,6 +107,7 @@ jobs:
             reports/android/report/index.html
             reports/android/files
             reports/android/results
+          retention-days: 30
       - name: Show what happened in failed cases on the page of this run
         if: ${{ failure() && steps.search.outcome == 'success' }}
         run: node apps/galaxy-access/summary.ts android >> "$GITHUB_STEP_SUMMARY"
@@ -118,6 +120,8 @@ jobs:
     if: ${{ !cancelled() && (needs.web.result != 'skipped' || needs.android.result != 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      link: ${{ steps.upload.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -143,11 +147,38 @@ jobs:
         with:
           path: reports/galaxy-access.html
           archive: false
+          retention-days: 30
       - name: Show the link to the report on the page of this run
         run: |
           echo "## 🎬 [Open the report with the videos]($LINK)" >> "$GITHUB_STEP_SUMMARY"
           echo "Web: $WEB. Android: $ANDROID. A platform that could not start is not in the report." >> "$GITHUB_STEP_SUMMARY"
         env:
           LINK: ${{ steps.upload.outputs.artifact-url }}
+          WEB: ${{ needs.web.result }}
+          ANDROID: ${{ needs.android.result }}
+
+  # A job of its own, because only this one may write to the pull request. It runs no code of the branch.
+  comment:
+    needs: [web, android, report]
+    if: ${{ !cancelled() && needs.report.result == 'success' && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Link the newest report in one comment of the pull request
+        # It changes its own last comment, so there is always only one.
+        run: |
+          gh pr comment "$NUMBER" --edit-last --create-if-none --body "## 🎬 [Open the report with the videos]($LINK)
+
+          Choose a test, then **Attachments**, then **Video**. Web: $WEB. Android: $ANDROID.
+
+          Of commit $COMMIT. GitHub keeps the report for 30 days."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          LINK: ${{ needs.report.outputs.link }}
           WEB: ${{ needs.web.result }}
           ANDROID: ${{ needs.android.result }}
