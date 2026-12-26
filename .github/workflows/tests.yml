@@ -51,7 +51,7 @@ jobs:
             reports/web/report/index.html
             reports/web/files
             reports/web/results
-          retention-days: 30
+          retention-days: 7
       - name: Show what happened in failed cases on the page of this run
         if: ${{ failure() && steps.search.outcome == 'success' }}
         run: node apps/galaxy-access/summary.ts web >> "$GITHUB_STEP_SUMMARY"
@@ -107,7 +107,7 @@ jobs:
             reports/android/report/index.html
             reports/android/files
             reports/android/results
-          retention-days: 30
+          retention-days: 7
       - name: Show what happened in failed cases on the page of this run
         if: ${{ failure() && steps.search.outcome == 'success' }}
         run: node apps/galaxy-access/summary.ts android >> "$GITHUB_STEP_SUMMARY"
@@ -147,7 +147,7 @@ jobs:
         with:
           path: reports/galaxy-access.html
           archive: false
-          retention-days: 30
+          retention-days: 7
       - name: Show the link to the report on the page of this run
         run: |
           echo "## 🎬 [Open the report with the videos]($LINK)" >> "$GITHUB_STEP_SUMMARY"
@@ -173,7 +173,7 @@ jobs:
 
           Choose a test, then **Attachments**, then **Video**. Web: $WEB. Android: $ANDROID.
 
-          Of commit $COMMIT. GitHub keeps the report for 30 days."
+          Of commit $COMMIT. GitHub keeps the report for 7 days."
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

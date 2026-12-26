@@ -7,7 +7,8 @@ date: 2026-12-23
 # Evidence stays out of git
 
 - Each run gets its own Allure report, with both kinds of test in it.
-- In the cloud, reports will go to GitHub Pages. Until then, the report and the evidence are files of the run in GitHub Actions, for 30 days.
+- In the cloud, reports will go to GitHub Pages. Until then, the report and the evidence are files of the run in GitHub Actions, for 7 days.
+  Run the tests again to get new ones.
 - Locally, everything goes into `reports/`, which git ignores.
 
 Evidence in git would make the repo huge, and Linear [limits the size of files](../board.md#limits).

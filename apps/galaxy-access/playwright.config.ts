@@ -1,9 +1,11 @@
+import { join } from "node:path";
+
 import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 import { defineBddConfig } from "playwright-bdd";
 
 /** One run is for one platform, and `run-tests.ts` says which one. Tools such as knip read this file without it. */
 const platform = process.env["PLATFORM"] === "android" ? "android" : "web";
-const reports = `../../reports/${platform}`;
+const reports = join("../../reports", platform);
 
 const web: PlaywrightTestConfig["use"] = {
   ...devices["Desktop Chrome"],
@@ -34,9 +36,9 @@ export default defineConfig({
         ? ["web/fixtures.ts", "web/*.steps.ts"]
         : ["mobile/fixtures.ts", "mobile/*.steps.ts"],
     tags: `@${platform}`,
-    outputDir: `.features-gen/${platform}`,
+    outputDir: join(".features-gen", platform),
   }),
-  outputDir: `${reports}/files`,
+  outputDir: join(reports, "files"),
   // One test store, so one test at a time.
   workers: 1,
   timeout: 90_000,
@@ -44,7 +46,10 @@ export default defineConfig({
   reporter: [
     ["list", { printSteps: true }],
     // Without `detail: false`, it writes down every action, also what is typed into a field for a password.
-    ["allure-playwright", { resultsDir: `${reports}/results`, detail: false, globalLabels: { platform } }],
+    [
+      "allure-playwright",
+      { resultsDir: join(reports, "results"), detail: false, globalLabels: { platform } },
+    ],
   ],
   use: platform === "web" ? web : android,
 });
