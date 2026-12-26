@@ -26,13 +26,15 @@ export async function reclaimProfile(browser: Browser, profile: string): Promise
     if ((await page.locator('input[name="deviceId"]').inputValue()) === "" && before !== "") return before;
 
     await page.getByRole("button", { name: "Clear" }).click();
-    await expect(code).not.toHaveValue(before);
+    // Compares it here, because a failed `toHaveValue` would write the code into the report.
+    await expect.poll(async () => (await code.inputValue()) !== before).toBe(true);
     const fresh = await code.inputValue();
     if (!/^\d{9}$/.test(fresh)) throw new Error(`The portal gave no new activation code for ${profile}.`);
 
-    const saved = page.waitForResponse((response) => response.url().endsWith("/profile/save"));
-    await page.getByRole("button", { name: "Save" }).click();
-    const response = await saved;
+    const [response] = await Promise.all([
+      page.waitForResponse((candidate) => candidate.url().endsWith("/profile/save")),
+      page.getByRole("button", { name: "Save" }).click(),
+    ]);
     if (!response.ok()) throw new Error(`The portal did not save ${profile}: ${response.status()}.`);
     return fresh;
   } finally {

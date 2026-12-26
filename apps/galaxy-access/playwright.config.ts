@@ -2,7 +2,9 @@ import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/te
 import { defineBddConfig } from "playwright-bdd";
 
 /** One run is for one platform. `run-tests.ts` says which one. */
-const platform = process.env["PLATFORM"] === "android" ? "android" : "web";
+const platform = process.env["PLATFORM"];
+if (platform !== "web" && platform !== "android")
+  throw new Error("Start the tests with `mise run test:web` or `mise run test:android`.");
 const reports = `../../reports/${platform}`;
 
 const web: PlaywrightTestConfig["use"] = {

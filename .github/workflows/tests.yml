@@ -144,6 +144,10 @@ jobs:
           path: reports/galaxy-access.html
           archive: false
       - name: Show the link to the report on the page of this run
-        run: echo "## 🎬 [Open the report with the videos]($LINK)" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "## 🎬 [Open the report with the videos]($LINK)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Web: $WEB. Android: $ANDROID. A platform that could not start is not in the report." >> "$GITHUB_STEP_SUMMARY"
         env:
           LINK: ${{ steps.upload.outputs.artifact-url }}
+          WEB: ${{ needs.web.result }}
+          ANDROID: ${{ needs.android.result }}

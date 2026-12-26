@@ -5,7 +5,8 @@ type: feature
 
 # Appointments
 
-The appointment book of the salon. Open it with **APPT BOOK** on the home page.
+The appointment book of the salon.
+Open it with **APPT BOOK** on the home page.
 The cases are in [specs/appointments.feature](../specs/appointments.feature).
 
 ## The book

@@ -139,7 +139,7 @@ export const middle = ({ left, top, right, bottom }: Element): [number, number] 
 ];
 
 export function flatten(node: Node): Element[] {
-  const [left = 0, top = 0, right = 0, bottom = 0] = (node.b?.match(/\d+/g) ?? []).map(Number);
+  const [left = 0, top = 0, right = 0, bottom = 0] = (node.b?.match(/-?\d+/g) ?? []).map(Number);
   const element = {
     text: node.txt || node.a11y || "",
     kind: node.cls ?? "",

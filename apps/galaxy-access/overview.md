@@ -62,7 +62,8 @@ Our Android tests do this by themselves at the start of every run, so each kind 
 | POS-3 | Everyone's own computer. Two people who test at the same time disturb each other |
 
 `POS_PROFILE=POS-1 mise run test:android` uses another one.
-The login of the merchant opens the portal too, but may not see the POS profiles. An account for one store with another role may be able to, and nobody has tried that yet.
+The login of the merchant opens the portal too, but may not see the POS profiles.
+An account for one store with another role may be able to, and nobody has tried that yet.
 
 ## How the app behaves
 

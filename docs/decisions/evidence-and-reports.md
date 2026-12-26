@@ -18,14 +18,16 @@ Reports are public, because the repo is. So tests use only test stores with made
 Every test leaves a video, also when it passes, so a person can check the work of an agent without running anything.
 
 1. Open the run "Tests" of the pull request on GitHub. At its top is a link to the report, which opens in the browser. You have to be signed in to GitHub.
-2. Choose a platform and a case. "Overview" has the steps, and "Attachments" has the video and the pictures.
+2. Choose a platform and a case.
+   "Overview" has the steps, and "Attachments" has the video and the pictures.
 
 | Platform | The video shows |
 | --- | --- |
 | Web | The step of the test case at the bottom, and the mouse where it clicks. It starts after the sign-in, with a few seconds of loading |
-| Android | The app from its home page on, after the activation. A tap on a place without a text also leaves a picture, "It taps here", with a red circle |
+| Android | The app from its home page on, after the activation. It plays at half speed, names the step at the top, and marks every tap with a red circle |
 
-A video shows what a test does, but not that it can fail. So the pull request also says how the test failed on purpose.
+A video shows what a test does, but not that it can fail.
+So the pull request also says how the test failed on purpose.
 
 ## What a failed web test leaves
 
@@ -69,7 +71,8 @@ Everything is in the one folder `reports/`, whichever tool made it. Tools sugges
 ## How the report will look
 
 One run on GitHub makes one report for all platforms together. The last job of "Tests" joins the results, and the report is a file of the run, called `galaxy-access.html`.
-GitHub Pages is not built yet. Allure calls a platform an [environment](https://allurereport.org/docs/environments), and `apps/galaxy-access/allurerc.mjs` names them.
+GitHub Pages is not built yet.
+Allure calls a platform an [environment](https://allurereport.org/docs/environments), and `apps/galaxy-access/allurerc.mjs` names them.
 A case with the same name on three platforms shows up as one case with three results.
 
 ```mermaid

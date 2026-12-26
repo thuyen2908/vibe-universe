@@ -19,5 +19,5 @@ for (const file of files) {
 }
 if (files.length === 0) console.log("No case left notes. The log of the job says what failed.\n");
 console.log(
-  `Screenshots, and on the web also the video and the text of the page: \`mise run evidence:download ${process.env["RUN"] ?? "<run>"}\``,
+  `Screenshots and the video, and on the web also the text of the page: \`mise run evidence:download ${process.env["RUN"] ?? "<run>"}\``,
 );

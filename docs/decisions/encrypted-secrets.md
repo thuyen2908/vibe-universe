@@ -22,7 +22,8 @@ So a command takes only its own values, with `fnox exec --only <NAME>`, and that
 
 The admin login of the portal can change every store on staging, and an Android test needs it for an activation code.
 The owner decided on 2026-12-27 that GitHub may have it: only people with access to this repo can start a run with secrets, tools review every pull request, new packages wait seven days, and staging has no real customers.
-A portal account for only our test store would be safer. Use one when it can open the POS profiles, see [the portal](../../apps/galaxy-access/overview.md#galaxy-portal).
+A portal account for only our test store would be safer.
+Use one when it can open the POS profiles, see [the portal](../../apps/galaxy-access/overview.md#galaxy-portal).
 
 Test usernames, the PINs of technicians, and every address of staging count as secrets too.
 With a public address, a stranger could flood staging with requests.
@@ -36,7 +37,8 @@ A run can show one too, and everybody can see the runs of a public repo. So the 
 - `fnox scan --values` searches the report and the evidence before the upload.
 - The tests write no trace there, and make no video or uncovered picture of the sign-in, see [what a failed test leaves](evidence-and-reports.md#what-a-failed-web-test-leaves).
 
-An activation code changes with every run, so no search can know it. The code that activates the app hides it in the log, and nothing takes a picture before the activation is done.
+An activation code changes with every run, so no search can know it.
+The code that activates the app hides it in the log, and nothing takes a picture before the activation is done.
 
 The history of a public repo cannot be taken back.
 When a private key leaks, change the real passwords and keys, not only the encryption.
