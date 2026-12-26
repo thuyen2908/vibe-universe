@@ -141,7 +141,13 @@ The agent that opened the pull request does this without asking first:
      mise run review:close <number> <commit> <thread> <thread>
      ```
 
-   - **It is wrong:** answer in its thread on GitHub with the reason. The tool closes it when it agrees. Never close this one yourself, so that a person can see it.
+   - **It is wrong:** first read our rule or the code that it names once more, also each place under "Also found in". Then close it with the reason, which the command writes into the thread:
+
+     ```sh
+     mise run review:close <number> "The timeout of the test already ends it." <thread>
+     ```
+
+     Name these findings when you tell the person that the pull request is ready, so that a wrong "no" does not stay hidden.
 4. Push all fixes together, and ask the same tools again. A pull request gets at most **three** reviews from each tool: one, one after the fixes, and one more when something is still open after that.
 
 Never write a comment that orders an approval, such as `@coderabbitai approve`, or that closes everything, such as `@coderabbitai resolve`.
@@ -154,7 +160,7 @@ We merged pull request 13 like that, and missed six findings.
 
 | CodeRabbit writes | What it holds | What to do |
 | --- | --- | --- |
-| Threads at lines of the code | Single mistakes | Fix, or answer. Close it when it is fixed |
+| Threads at lines of the code | Single mistakes | Fix it, or say why not. Close it either way |
 | The text of the review, under "Architecture findings" | Problems of the whole design. Often the most important ones | Nobody can close them. Write one comment in the pull request that says for each one what you did, or why not |
 | The text of the review, under "Minor comments" | Small mistakes without a thread | The same comment |
 | Its first comment in the pull request, which it changes again and again | The summary, "Review limit reached", and why it does not approve | `mise run review:ask` reads the limit. The summary is not a finding |
@@ -162,7 +168,7 @@ We merged pull request 13 like that, and missed six findings.
 
 | Kodus writes | What it holds | What to do |
 | --- | --- | --- |
-| Threads at lines of the code | All its findings. Many can be wrong, so try each one before you change anything | Fix, or answer. Close it when it is fixed |
+| Threads at lines of the code | All its findings. Many can be wrong, so try each one before you change anything | Fix it, or say why not. Close it either way |
 | A comment for each review, "Code Review Started" and later "Completed" | Nothing about the change | Nothing |
 | The check "Kody Code Review" | Only whether a review ran. When it failed, the reason is on the website of Kodus | Call the owner when it failed |
 
@@ -174,7 +180,7 @@ When we add another tool, it gets its own table here, before anyone relies on it
 Stop and call the person who gave you the ticket when one of these is true:
 
 - All three reviews of a tool are used, and a finding is still open.
-- You explained why a finding is wrong, the tool does not agree, and there is nothing else to fix.
+- Every finding is closed, and a tool still asks for changes.
 - A finding would change the expected result of a test, a business rule, or something the ticket does not ask for.
 - `mise run review:ask` says that there was no answer.
 

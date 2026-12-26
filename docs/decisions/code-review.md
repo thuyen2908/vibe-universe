@@ -21,7 +21,7 @@ The tool can change, and these stay:
 | Nobody can order an approval of their own pull request with a comment | Agents may use the account of a person |
 | New commits remove an approval | Otherwise something could be added after the review |
 | No tool merges or changes code | The agent that wrote the change also fixes it, because it knows the ticket |
-| The agent closes the thread of a finding that it fixed, and names the commit. A finding that it did not fix stays open | Open threads show what is left to do, and nothing is hidden |
+| The agent closes each finding, with the commit that fixed it or with the reason why it is wrong. It names the wrong ones to the person | An open thread always means work that is left. The owner chose this on 2026-12-27, because findings that waited only for a click held up the merge |
 | At most three reviews from each tool: one, one after the fixes, and one more when something is still open | Two AI tools can go on forever, and use up our limits. The owner chose three |
 | Each tool reads our own rules: `AGENTS.md`, and our pages about code, tests and writing | They are written only once. Add an extra instruction for the tool only when it misses the same thing twice |
 

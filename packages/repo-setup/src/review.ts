@@ -1,4 +1,4 @@
-// Asks one of our review tools to look at a pull request, waits for the answer, and closes what is fixed.
+// Asks one of our review tools to look at a pull request, waits for the answer, and closes what is fixed or wrong.
 // Why tools review, and which ones: docs/decisions/code-review.md
 import { setTimeout as wait } from "node:timers/promises";
 
@@ -270,18 +270,28 @@ function show({ reviews, reviewThreads }: PullRequest): void {
   }
 }
 
-async function close(number: string, commit = "", threads: string[] = []): Promise<void> {
-  if (commit.length < 7 || threads.length === 0) {
-    throw new Error("Pass the pull request, the commit with the fix, and then the threads.");
-  }
-  const { reviewThreads } = await read(number);
-  const path = `repos/{owner}/{repo}/pulls/${number}/commits`;
-  const commits = await gh("api", path, "--paginate", "--jq", ".[].sha");
-  if (!commits.split("\n").some((sha) => sha.startsWith(commit))) {
+export const isCommit = (text: string): boolean => /^[0-9a-f]{7,40}$/.test(text);
+
+/** A reason is a sentence, so that a person can see later why nothing was changed. */
+export const isReason = (text: string): boolean => text.trim().split(/\s+/).length >= 5;
+
+async function close(number: string, why = "", threads: string[] = []): Promise<void> {
+  if ((!isCommit(why) && !isReason(why)) || threads.length === 0) {
     throw new Error(
-      `Nothing was closed, because pull request ${number} has no commit ${commit}. Is it pushed?`,
+      "Pass the pull request, then the commit with the fix or a sentence in quotes that says why it is wrong, and then the threads.",
     );
   }
+  const { reviewThreads } = await read(number);
+  if (isCommit(why)) {
+    const path = `repos/{owner}/{repo}/pulls/${number}/commits`;
+    const commits = await gh("api", path, "--paginate", "--jq", ".[].sha");
+    if (!commits.split("\n").some((sha) => sha.startsWith(why))) {
+      throw new Error(
+        `Nothing was closed, because pull request ${number} has no commit ${why}. Is it pushed?`,
+      );
+    }
+  }
+  const body = isCommit(why) ? `Fixed in ${why}.` : `Not changed: ${why}`;
   const unknown = threads.filter((thread) => !reviewThreads.nodes.some(({ id }) => id === thread));
   if (unknown.length > 0) {
     throw new Error(
@@ -292,7 +302,7 @@ async function close(number: string, commit = "", threads: string[] = []): Promi
     addPullRequestReviewThreadReply(input: { pullRequestReviewThreadId: $id, body: $body }) { clientMutationId }
     resolveReviewThread(input: { threadId: $id }) { thread { path isResolved } } }`;
   for (const thread of threads) {
-    const values = ["-f", `id=${thread}`, "-f", `body=Fixed in ${commit}.`, "-f", `query=${query}`];
+    const values = ["-f", `id=${thread}`, "-f", `body=${body}`, "-f", `query=${query}`];
     // oxlint-disable-next-line no-await-in-loop -- one after another, because GitHub slows down many writes at once
     const file = await gh("api", "graphql", ...values, "--jq", ".data.resolveReviewThread.thread.path");
     console.log(`Closed: ${file}`);
