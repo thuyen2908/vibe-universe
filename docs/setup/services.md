@@ -58,7 +58,7 @@ These settings are not in the file:
 | **AI providers**, each model, **Advanced settings** | **Thinking**: Medium | It starts as "Off", also for models that need it to find bugs |
 | **AI providers**, any model, **Advanced settings** | **Pin providers**: `mistral/zdr, moonshotai/mxfp4`. **Allow fallbacks**: off | Many hosts offer the same model in different quality. These are the makers, and `zdr` means that Mistral does not keep our data |
 | **Code review, Routing** | Balanced model: Mistral 5 Flash. Heavy model: Kimi K3.1 Pro | A stronger model for high risk. Only in the trial and in the Teams plan |
-| **Repositories, PR author filters** | Devin is not excluded | Kodus excludes bots by itself, and Devin opens pull requests |
+| **Repositories, PR author filters** | Nobody is excluded | Devin and Renovate are bots, and open pull requests too |
 
 All models share one list under **Pin providers**, although you see it in each model.
 So a new model needs its host in that list, or none of its reviews can run.

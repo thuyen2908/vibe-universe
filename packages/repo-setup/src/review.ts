@@ -13,7 +13,7 @@ interface Tool {
 }
 
 // The only place in the code that knows the tools. To change one, change this and docs/pull-requests.md.
-const tools: Record<string, Tool> = {
+const tools = {
   coderabbit: {
     name: "CodeRabbit",
     login: "coderabbitai",
@@ -21,7 +21,10 @@ const tools: Record<string, Tool> = {
     check: "CodeRabbit",
   },
   kodus: { name: "Kodus", login: "kody-ai", request: "@kody review", check: "Kody Code Review" },
-};
+} satisfies Record<string, Tool>;
+
+const isTool = (name: string): name is keyof typeof tools => Object.hasOwn(tools, name);
+
 const mostReviews = 3;
 const minutesToAnswer = 40;
 
@@ -55,12 +58,24 @@ export function hasFinished(checks: Check[], check: string, asked = ""): boolean
   );
 }
 
+const passed = ["SUCCESS", "SKIPPED", "NEUTRAL"];
+const running = ["PENDING", "QUEUED", "IN_PROGRESS", "WAITING", "REQUESTED"];
+
 /** Our own checks that did not pass. A review tool that fails must not stop us from asking the other one. */
 export function failedChecks(checks: Check[]): string[] {
   const ofTools = new Set(Object.values(tools).map(({ check }) => check));
   return checks
-    .filter(({ name, state }) => !ofTools.has(name) && !["SUCCESS", "SKIPPED", "NEUTRAL"].includes(state))
+    .filter(({ name, state }) => !ofTools.has(name) && !passed.includes(state))
     .map(({ name, state }) => `${name}: ${state}`);
+}
+
+/** What has to end before we ask: our own checks, and a review by this tool. The other tool may take its time. */
+export function runningChecks(checks: Check[], tool: string): string[] {
+  const others = new Set(Object.values(tools).map(({ check }) => check));
+  others.delete(tool);
+  return checks
+    .filter(({ name, state }) => !others.has(name) && running.includes(state))
+    .map(({ name }) => name);
 }
 
 interface PullRequest {
@@ -132,10 +147,14 @@ async function post(tool: Tool, number: string): Promise<string> {
   return time.trim();
 }
 
-async function checksAreGreen(number: string): Promise<void> {
-  // This also waits for a review that is running, so we never ask for a second one at the same time.
-  await execa("gh", ["pr", "checks", number, "--watch"], { reject: false });
-  const checks = await readChecks(number);
+async function checksAreGreen(tool: Tool, number: string): Promise<void> {
+  let checks = await readChecks(number);
+  while (runningChecks(checks, tool.check).length > 0) {
+    // oxlint-disable-next-line no-await-in-loop -- looks again and again until the checks have ended
+    await wait(15_000);
+    // oxlint-disable-next-line no-await-in-loop
+    checks = await readChecks(number);
+  }
   if (checks.length === 0) throw new Error("Not asked, because GitHub shows no checks. Try again.");
   const failed = failedChecks(checks);
   if (failed.length > 0)
@@ -161,7 +180,7 @@ async function mayAsk(tool: Tool, number: string): Promise<void> {
       `Not asked, because it had ${mostReviews} reviews by ${tool.name}. Call a person, see docs/pull-requests.md.`,
     );
   }
-  await checksAreGreen(number);
+  await checksAreGreen(tool, number);
 }
 
 async function ask(tool: Tool, number: string): Promise<void> {
@@ -178,7 +197,15 @@ async function ask(tool: Tool, number: string): Promise<void> {
     await wait(30_000);
     // Before the reviews, because the tool finishes its check after it has written its review.
     // oxlint-disable-next-line no-await-in-loop
-    const finished = hasFinished(await readChecks(number), tool.check, asked);
+    const checks = await readChecks(number);
+    const finished = hasFinished(checks, tool.check, asked);
+    const broken = checks.find(
+      ({ name, state, completedAt }) =>
+        name === tool.check && completedAt > asked && ![...passed, ...running].includes(state),
+    );
+    if (broken) {
+      throw new Error(`The review by ${tool.name} failed. Its website says why. Tell the owner of the repo.`);
+    }
     // oxlint-disable-next-line no-await-in-loop
     const now = await read(number);
     const review = by(tool, now.reviews.nodes)
@@ -273,9 +300,9 @@ if (import.meta.main) {
   try {
     if (!/^\d+$/.test(first)) throw new Error("Pass the number of the pull request.");
     else if (command === "ask") {
-      const tool = tools[rest[0] ?? ""];
-      if (!tool) throw new Error(`Say which tool: ${Object.keys(tools).join(" or ")}.`);
-      await ask(tool, first);
+      const [name = ""] = rest;
+      if (!isTool(name)) throw new Error(`Say which tool: ${Object.keys(tools).join(" or ")}.`);
+      await ask(tools[name], first);
     } else if (command === "show") show(await read(first));
     else if (command === "close") await close(first, rest[0], rest.slice(1));
     else throw new Error("Use one of: ask, show, close.");

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { failedChecks, hasFinished, isReview, minutesToWait } from "./review.ts";
+import { failedChecks, hasFinished, isReview, minutesToWait, runningChecks } from "./review.ts";
 
 test("waits as long as the tool says, and one minute more", () => {
   expect(minutesToWait("> **Next included review available in 40 minutes.**")).toBe(41);
@@ -18,12 +18,14 @@ test("does not take an answer in a thread for a review", () => {
 });
 
 const check = { name: "CodeRabbit", state: "SUCCESS", completedAt: "2026-12-26T16:05:14Z" };
+const kodus = { ...check, name: "Kody Code Review" };
 
 test("sees in the check of a tool that it has finished", () => {
   const asked = "2026-12-26T15:59:15Z";
   expect(hasFinished([check], "CodeRabbit", asked)).toBe(true);
   expect(hasFinished([check], "CodeRabbit")).toBe(true);
   expect(hasFinished([check], "Kody Code Review", asked)).toBe(false);
+  expect(hasFinished([kodus], "Kody Code Review", asked)).toBe(true);
   expect(hasFinished([{ ...check, state: "SKIPPED" }], "CodeRabbit", asked)).toBe(false);
   expect(hasFinished([check], "CodeRabbit", "2026-12-26T16:10:00Z")).toBe(false);
 });
@@ -31,10 +33,13 @@ test("sees in the check of a tool that it has finished", () => {
 test("lets a failing test stop a review, but not a failing review tool", () => {
   const web = { ...check, name: "web" };
   expect(failedChecks([web, { ...web, state: "FAILURE" }])).toEqual(["web: FAILURE"]);
-  expect(
-    failedChecks([
-      { ...check, state: "FAILURE" },
-      { ...web, state: "SKIPPED" },
-    ]),
-  ).toEqual([]);
+  const failure = { state: "FAILURE" };
+  expect(failedChecks([{ ...check, ...failure }, { ...kodus, ...failure }, web])).toEqual([]);
+});
+
+test("waits for our own checks and for the same tool, but not for the other tool", () => {
+  const pending = { state: "PENDING" };
+  expect(runningChecks([{ ...check, name: "web", ...pending }], "CodeRabbit")).toEqual(["web"]);
+  expect(runningChecks([{ ...kodus, ...pending }], "Kody Code Review")).toEqual(["Kody Code Review"]);
+  expect(runningChecks([{ ...kodus, ...pending }], "CodeRabbit")).toEqual([]);
 });
