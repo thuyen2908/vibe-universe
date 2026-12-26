@@ -14,7 +14,7 @@ const sdk =
 
 export const reports = resolve(import.meta.dirname, "../../../reports/android");
 
-const adbProgram = join(sdk, "platform-tools", "adb");
+export const adbProgram = join(sdk, "platform-tools", "adb");
 
 export async function adb(...args: string[]): Promise<string> {
   // An emulator that hangs must not keep us waiting forever. Installing the app can take a minute on a busy computer.
@@ -26,22 +26,6 @@ export async function screenshot(device: string): Promise<Uint8Array> {
   const args = ["-s", device, "exec-out", "screencap", "-p"];
   const { stdout } = await execa(adbProgram, args, { encoding: "buffer", timeout: 30_000 });
   return stdout;
-}
-
-/** Films the screen until `stop` is called, for 3 minutes at most. `stop` saves the video in `file`. */
-export function film(device: string): { stop: (file: string) => Promise<void> } {
-  const onPhone = "/sdcard/andromeda.mp4";
-  // Half the size of the screen, because the file goes into the report.
-  const options = ["--size", "1200x540", "--bit-rate", "2000000", onPhone];
-  const recorder = execa(adbProgram, ["-s", device, "shell", "screenrecord", ...options], { reject: false });
-  return {
-    async stop(file) {
-      // Only this signal lets it finish the file. Without that, the video cannot be opened.
-      await adb("-s", device, "shell", "pkill", "-INT", "screenrecord").catch(() => {}); // It ended by itself.
-      await recorder;
-      await adb("-s", device, "pull", onPhone, file);
-    },
-  };
 }
 
 /** Never picks a real phone, because tests install an app and change settings. */

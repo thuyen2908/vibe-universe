@@ -2,7 +2,7 @@ import { createBdd } from "playwright-bdd";
 
 import { storeDay } from "../shared/store.ts";
 import { test } from "./fixtures.ts";
-import type { Element, Phone } from "./phone.ts";
+import { find, middle, type Phone } from "./phone.ts";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -15,7 +15,7 @@ Given("the merchant is signed in", async ({ app }) => {
 });
 
 When("I open the appointment book", async ({ app }) => {
-  await app.run({ tapOn: "APPT BOOK" });
+  await app.tapText("APPT BOOK");
 });
 
 Then("the book shows today, with a column for {string}", async ({ app }, column: string) => {
@@ -54,14 +54,3 @@ Then("I see the message {string}", async ({ app }, message: string) => {
 async function scrollTo(app: Phone, time: string): Promise<void> {
   await app.run({ scrollUntilVisible: { element: time, direction: "DOWN", centerElement: true } });
 }
-
-function find(screen: Element[], text: string): Element {
-  const element = screen.find((candidate) => candidate.text === text);
-  if (!element) throw new Error(`"${text}" is not on the screen.`);
-  return element;
-}
-
-const middle = ({ left, top, right, bottom }: Element): [number, number] => [
-  (left + right) / 2,
-  (top + bottom) / 2,
-];

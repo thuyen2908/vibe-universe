@@ -37,7 +37,7 @@ export interface Element {
  */
 export class Phone {
   readonly device: string;
-  /** Called before a tap on a place without a text, so that a person can check the place. */
+  /** Called before every tap, so that the video can show its place. */
   onTap: (x: number, y: number) => Promise<void> = async () => {};
   readonly #maestro;
   readonly #waiting = new Map<number, (answer: Answer) => void>();
@@ -73,6 +73,12 @@ export class Phone {
 
   async runFile(name: string): Promise<void> {
     await this.#tool("run", { files: [join(import.meta.dirname, name)] });
+  }
+
+  /** Waits for the text, and taps in its middle. */
+  async tapText(text: string): Promise<void> {
+    await this.run({ extendedWaitUntil: { visible: text, timeout: 30_000 } });
+    await this.tap(...middle(find(await this.screen(), text)));
   }
 
   async tap(x: number, y: number): Promise<void> {
@@ -120,6 +126,17 @@ export class Phone {
     this.#maestro.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
   }
 }
+
+export function find(screen: Element[], text: string): Element {
+  const element = screen.find((candidate) => candidate.text === text);
+  if (!element) throw new Error(`"${text}" is not on the screen.`);
+  return element;
+}
+
+export const middle = ({ left, top, right, bottom }: Element): [number, number] => [
+  (left + right) / 2,
+  (top + bottom) / 2,
+];
 
 export function flatten(node: Node): Element[] {
   const [left = 0, top = 0, right = 0, bottom = 0] = (node.b?.match(/\d+/g) ?? []).map(Number);

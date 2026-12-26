@@ -5,14 +5,15 @@ import { createBdd, test as base } from "playwright-bdd";
 
 import { Notes } from "../shared/notes.ts";
 import { reclaimProfile } from "../shared/portal.ts";
-import { adb, film, screenshot, useEmulator } from "./emulator.ts";
+import { adb, screenshot, useEmulator } from "./emulator.ts";
+import { Film } from "./film.ts";
 import { installApp } from "./install.ts";
 import { Phone } from "./phone.ts";
 
 // shortcut: each kind of computer has one profile, so two runs on the same kind disturb each other. AND-16 changes that.
 const profile = process.env["POS_PROFILE"] ?? "POS-3";
 
-export const test = base.extend<{ app: Phone; notes: Notes }, { phone: Phone }>({
+export const test = base.extend<{ app: Phone; film: Film; notes: Notes }, { phone: Phone }>({
   /** Installs and activates the app once per worker. After that, the app needs no sign-in. */
   phone: [
     async ({ browser }, use) => {
@@ -35,25 +36,25 @@ export const test = base.extend<{ app: Phone; notes: Notes }, { phone: Phone }>(
     { scope: "worker", timeout: 10 * 60_000 },
   ],
 
-  /** The app on its home page. It starts new for every test, so that no test sees the screen of another one. */
-  app: async ({ phone }, use, testInfo) => {
+  /** Starts the app new for every test, so that no test sees the screen of another one, and films it. */
+  film: async ({ phone }, use, testInfo) => {
     await phone.run({ launchApp: { stopApp: true } });
     await waitForHome(phone);
-    const video = film(phone.device);
-    phone.onTap = async (x, y) => {
-      const body = circle(await screenshot(phone.device), x, y);
-      await testInfo.attach("It taps here", { body, contentType: "image/svg+xml" });
-    };
+    const film = await Film.start(phone);
+    phone.onTap = (x, y) => film.tap(x, y);
     try {
-      await use(phone);
+      await use(film);
       await wait(1500); // So that a person can read the last screen in the video.
     } finally {
       phone.onTap = async () => {};
-      const file = testInfo.outputPath("video.mp4");
-      await video.stop(file);
-      await testInfo.attach("Video", { path: file, contentType: "video/mp4" });
+      const body = await film.stop(testInfo.outputPath("video.mp4"));
+      await testInfo.attach("Video", { body, contentType: "text/html" });
     }
   },
+
+  /** The app on its home page. `film` has started it. */
+  // oxlint-disable-next-line eslint/no-unused-vars -- naming it here makes Playwright start it first
+  app: ({ phone, film }, use) => use(phone),
 
   notes: [
     async ({ phone }, use, testInfo) => {
@@ -71,7 +72,10 @@ export const test = base.extend<{ app: Phone; notes: Notes }, { phone: Phone }>(
   ],
 });
 
-createBdd(test).BeforeStep(({ notes, $step }) => notes.add("step", $step.title));
+createBdd(test).BeforeStep(({ film, notes, $step }) => {
+  film.step($step.title);
+  notes.add("step", $step.title);
+});
 
 /** No picture and no message of Maestro may leave this function, because the code is readable on the screen. */
 async function activate(phone: Phone, code: string): Promise<void> {
@@ -79,7 +83,9 @@ async function activate(phone: Phone, code: string): Promise<void> {
   const field = (await phone.screen()).find(({ kind }) => kind.endsWith("EditText"));
   if (!field) throw new Error("The activation screen has no field for the code.");
   await phone.tap((field.left + field.right) / 2, (field.top + field.bottom) / 2);
-  await adb("-s", phone.device, "shell", "input", "text", code);
+  await adb("-s", phone.device, "shell", "input", "text", code).catch(() => {
+    throw new Error("Could not type the activation code."); // The error of adb would show the code.
+  });
   try {
     await phone.run({ tapOn: "ACTIVATE" });
     await phone.run({ extendedWaitUntil: { visible: "Start GalaxyPOS", timeout: 120_000 } });
@@ -89,16 +95,6 @@ async function activate(phone: Phone, code: string): Promise<void> {
   }
   await phone.run({ tapOn: "Start GalaxyPOS" });
   await waitForHome(phone);
-}
-
-/** A picture of the screen with a circle around the place. */
-function circle(png: Uint8Array, x: number, y: number): string {
-  const data = Buffer.from(png);
-  const [width, height] = [data.readUInt32BE(16), data.readUInt32BE(20)]; // Every PNG has its size there.
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">
-    <image href="data:image/png;base64,${data.toString("base64")}" width="${width}" height="${height}"/>
-    <circle cx="${x}" cy="${y}" r="45" fill="none" stroke="red" stroke-width="10"/>
-  </svg>`;
 }
 
 /** Like on the web, the technicians come last. */
