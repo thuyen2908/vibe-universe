@@ -58,7 +58,7 @@ Our Android tests do this by themselves at the start of every run, so each kind 
 | Profile | Used by |
 | --- | --- |
 | POS-1 | Devin. Two sessions that test at the same time disturb each other |
-| POS-2 | GitHub. Runs there wait for each other, so any number of pull requests is fine |
+| POS-2 | GitHub. Up to 100 runs wait there for each other |
 | POS-3 | Everyone's own computer. Two people who test at the same time disturb each other |
 
 `POS_PROFILE=POS-1 mise run test:android` uses another one.
