@@ -31,23 +31,25 @@ Messages of single commits in the branch do not matter.
 Fill in every part of `.github/pull_request_template.md`.
 
 - **Short.** The reviewer can read the diff, so do not describe it line by line. Aim for less than 20 lines.
-- **Proof, not claims.** "`mise run check`: all 8 checks pass" helps. "Everything works" does not. Say what you did not run. What a test needs is under [evidence](#evidence).
+- **Proof, not claims.** A video of the test helps. "Everything works" does not. What each kind of work needs is under [evidence](#evidence).
 - **What we learned** names the new facts and their pages, see [what you learn while working](writing-pages.md#what-you-learn-while-working).
-- **Honest.** "Not sure about" is the most useful part. Name the file, and what could be wrong.
+- **Honest.** "Not sure about" is the most useful part. Name the file, what could be wrong, and what you did not run.
 - **No secrets** in the text, in output that you paste, or in screenshots.
 
 ## Evidence
 
-It goes under "How I checked it".
+It shows the person that the work is right, without running anything. A list of what you did is no evidence.
 
 | The work | Evidence |
 | --- | --- |
-| Docs, setup, skills | The result of `mise run check`, as text |
-| A test of the app | Also the result of its runs, as text, and one screenshot of the last screen. A new coded test runs three times |
-| A test that fails because of the app | Also the video and `what-happened.txt` of that run, see [what a failed test leaves](decisions/evidence-and-reports.md#what-a-failed-web-test-leaves) |
+| A test of the app | The link to the [report with the videos](decisions/evidence-and-reports.md) of the last run on GitHub. And one line about how it [failed on purpose](writing-tests.md#all-tests), because a video of a passing test cannot show that |
+| A test that fails because of the app | The same link, and the message of the app from `what-happened.txt` |
+| Scripts and setup | The output or the picture that shows it working, such as the page on GitHub |
+| Docs and skills | Nothing, when the change speaks for itself. The checks are on GitHub anyway |
 
+- **Do not repeat what GitHub shows**, such as "`mise run check` passes".
 - **The test runner makes the evidence.** Do not click through the app again to record it, because that costs a lot of AI usage and proves less than the test.
-- **Never commit evidence.** Upload the screenshot to the pull request, or link to the run that holds it.
+- **Never commit evidence.** Link to the run that holds it. When you push again, change the link.
 - **Never show a username, a password, a PIN or an activation code.** The repo is public. A trace stores what was typed, so never upload one.
 
 ## Draft or ready
@@ -106,7 +108,7 @@ When every answer is no, the risk is low.
 A clearer sentence or a new link are such changes.
 A small diff can still be a high risk, because one changed line can make a test useless.
 
-Write the decision under "How I checked it", with the reason:
+Write the decision at the end of the description, with the reason:
 
 - "Risk: low, only the wording of two pages."
 - "Risk: high, a shared step changed. It also gets CodeRabbit."
