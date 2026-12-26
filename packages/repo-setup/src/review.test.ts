@@ -19,6 +19,8 @@ test("does not take an answer in a thread for a review", () => {
 
 const check = { name: "CodeRabbit", state: "SUCCESS", completedAt: "2026-12-26T16:05:14Z" };
 const kodus = { ...check, name: "Kody Code Review" };
+const web = { ...check, name: "web" };
+const pending = { state: "PENDING" };
 
 test("sees in the check of a tool that it has finished", () => {
   const asked = "2026-12-26T15:59:15Z";
@@ -31,18 +33,21 @@ test("sees in the check of a tool that it has finished", () => {
 });
 
 test("lets a failing test stop a review, but not a failing review tool", () => {
-  const web = { ...check, name: "web" };
   expect(failedChecks([web, { ...web, state: "FAILURE" }])).toEqual(["web: FAILURE"]);
   const failure = { state: "FAILURE" };
   expect(failedChecks([{ ...check, ...failure }, { ...kodus, ...failure }, web])).toEqual([]);
 });
 
-test("waits for our own checks and for the same tool, but not for the other tool", () => {
-  const web = { ...check, name: "web" };
-  const pending = { state: "PENDING" };
+test("waits for our own checks", () => {
   expect(haveEnded([web, check], "CodeRabbit")).toBe(true);
   expect(haveEnded([{ ...web, ...pending }], "CodeRabbit")).toBe(false);
+});
+
+test("waits for a review by the same tool that is running", () => {
   expect(haveEnded([web, { ...kodus, ...pending }], "Kody Code Review")).toBe(false);
+});
+
+test("does not wait for the other tool", () => {
   expect(haveEnded([web, { ...kodus, ...pending }], "CodeRabbit")).toBe(true);
 });
 
