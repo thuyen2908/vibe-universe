@@ -18,7 +18,7 @@ Reports are public, because the repo is. So tests use only test stores with made
 Every test leaves a video, also when it passes, so a person can check the work of an agent without running anything.
 
 1. Open the run "Tests" of the pull request on GitHub. At its top is a link to the report, which opens in the browser. You have to be signed in to GitHub.
-2. Choose a case. The videos and pictures are in it.
+2. Choose a platform and a case. "Overview" has the steps, and "Attachments" has the video and the pictures.
 
 | Platform | The video shows |
 | --- | --- |
@@ -32,7 +32,7 @@ A video shows what a test does, but not that it can fail. So the pull request al
 | File in `reports/web/files/<case>` | What it shows | On GitHub too? |
 | --- | --- | --- |
 | `what-happened.txt` | The steps, and between them the messages of the app and the errors of the server and the browser. No addresses and no logins | Yes, and on the page of the run |
-| `video-1.webm` | Everything after the sign-in | Yes |
+| `video.webm` | Everything after the sign-in | Yes |
 | `test-failed-1.png` | The screen at the end | Yes |
 | `error-context.md` | The text of the page at the end, for agents | Yes |
 | `trace.zip` | Every click, server call and message of the browser | **Never**. It holds the login |
@@ -69,7 +69,7 @@ Everything is in the one folder `reports/`, whichever tool made it. Tools sugges
 ## How the report will look
 
 One run on GitHub makes one report for all platforms together. The last job of "Tests" joins the results, and the report is a file of the run, called `galaxy-access.html`.
-GitHub Pages is not built yet, and also the choice of one platform in the report is not. Allure calls a platform an [environment](https://allurereport.org/docs/environments).
+GitHub Pages is not built yet. Allure calls a platform an [environment](https://allurereport.org/docs/environments), and `apps/galaxy-access/allurerc.mjs` names them.
 A case with the same name on three platforms shows up as one case with three results.
 
 ```mermaid

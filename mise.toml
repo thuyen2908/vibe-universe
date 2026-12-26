@@ -72,7 +72,7 @@ run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only
 [tasks.report]
 description = "Join the results of all platforms in reports/ to one report"
 dir = "apps/galaxy-access"
-run = "pnpm exec allure awesome --cwd ../../reports --single-file --name \"Galaxy Access\" --output ../../reports/report \"*/results\""
+run = "pnpm exec allure generate --config ../apps/galaxy-access/allurerc.mjs --cwd ../../reports --clean --output ../../reports/report web/results android/results"
 
 [tasks."evidence:download"]
 description = "Get what failed tests left on GitHub. For this branch, or with the number of a pull request or run"

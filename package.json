@@ -20,6 +20,7 @@
       },
       "apps/galaxy-access": {
         "entry": [
+          "allurerc.mjs",
           "run-tests.ts",
           "web/*.steps.ts",
           "mobile/*.steps.ts"

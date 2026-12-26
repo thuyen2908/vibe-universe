@@ -44,7 +44,7 @@ export default defineConfig({
   reporter: [
     ["list", { printSteps: true }],
     // Without `detail: false`, it writes down every action, also what is typed into a field for a password.
-    ["allure-playwright", { resultsDir: `${reports}/results`, detail: false, environmentInfo: { platform } }],
+    ["allure-playwright", { resultsDir: `${reports}/results`, detail: false, globalLabels: { platform } }],
   ],
   use: platform === "web" ? web : android,
 });
