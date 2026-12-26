@@ -63,8 +63,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # All runs on GitHub use the same POS profile, and taking it signs out the run before. So they wait for each other.
+    # Without `queue: max`, only one can wait, and the next one cancels it.
     concurrency:
       group: android-pos-profile
+      queue: max
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
