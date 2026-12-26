@@ -70,12 +70,39 @@ To turn an AI test into a coded one, write the code for its phrases and change t
 
 ## When platforms differ
 
+**One scenario should run on as many platforms as possible.** So try the text that exists on the new platform before you write another one.
+When a step does not fit there, try these in this order:
+
+1. **Change the code of the step.** Each platform may do it in its own way.
+2. **Change the phrase**, so that it is true on every platform: "I open the appointment book" instead of "I click on "APPT BOOK" in the top bar". It must still check the same, and never less. Run the scenario again on the platforms that it has already.
+3. **Write a second scenario** only when both do not work. A comment above it says which step differs, and why.
+   Only that step is new. All other steps keep their phrases, so their code is used again, and steps at the start that both share go into `Background`.
+
 | Difference | What to do |
 | --- | --- |
 | The way to do it, such as dragging or a long press | One scenario. The code of each platform does it its own way |
-| The steps, such as an extra screen on a phone | Two scenarios with the same title and the platform behind it, each with its own tag |
+| The steps, such as an extra screen on a phone | Two scenarios, when no phrase fits both. They have the same title with the platform behind it, and each has its own tag |
+| Only a value, such as the text of a message, and it is no bug | One `Scenario Outline` with a table of `Examples` for each platform, see below. Each table has its own tag |
 | Only one platform has it | One scenario with one tag, and `@no-` for the others |
 | The result | First ask whether that is a bug |
+
+A value that differs, with everything else shared:
+
+```gherkin
+  Scenario Outline: Refuse an empty name
+    When I save a customer without a name
+    Then I see the message <message>
+
+    @web
+    Examples:
+      | message             |
+      | "Name is required"  |
+
+    @android
+    Examples:
+      | message             |
+      | "Please add a name" |
+```
 
 ## All tests
 

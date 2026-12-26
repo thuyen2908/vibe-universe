@@ -10,9 +10,9 @@ Closes <!-- link to the ticket, such as https://linear.app/thylia/issue/AND-7. R
 
 <!-- Up to five points. The result, not a list of files -->
 
-## How I checked it
+## Evidence
 
-<!-- Each command or action, and what it showed. Also what you did not run -->
+<!-- What the reader can see without running anything. For a test: the link to the report with its videos, and one line about how it failed on purpose. For other work: a link, a picture or the output that proves it. Not a list of what you did -->
 
 ## What we learned
 
@@ -20,4 +20,6 @@ Closes <!-- link to the ticket, such as https://linear.app/thylia/issue/AND-7. R
 
 ## Not sure about
 
-<!-- Where the reviewer should look first: guesses, choices the ticket did not mention, things you could not check. Or "Nothing" -->
+<!-- Where the reviewer should look first: guesses, choices the ticket did not mention, things you did not run or could not check. Or "Nothing" -->
+
+**Risk:** <!-- low or high, and why in a few words -->

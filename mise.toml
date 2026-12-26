@@ -111,7 +111,7 @@ interactive = true
 run = "node packages/app-files/src/cli.ts upload"
 
 [tasks."review:ask"]
-description = "Ask our review tool for a review of a pull request, wait for its limit and the answer, and show the findings"
+description = "Ask kodus or coderabbit for a review of a pull request, wait for the answer, and show the findings"
 run = "node packages/repo-setup/src/review.ts ask"
 
 [tasks."review:show"]
