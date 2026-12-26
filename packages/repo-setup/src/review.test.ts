@@ -64,9 +64,12 @@ test("does not take a list without our own checks for finished", () => {
   expect(haveEnded([{ ...kodus, state: "SKIPPED" }], "CodeRabbit")).toBe(false);
 });
 
-test("takes a commit or a whole sentence as the reason to close a finding", () => {
+test("knows a commit from other words", () => {
   expect(isCommit("c7728a1")).toBe(true);
   expect(isCommit("wrong")).toBe(false);
+});
+
+test("does not take a single word as the reason to close a finding", () => {
   expect(isReason("The app moves the slots, so the check has to wait.")).toBe(true);
   expect(isReason("wrong")).toBe(false);
 });

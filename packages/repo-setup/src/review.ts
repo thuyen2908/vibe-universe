@@ -272,13 +272,13 @@ function show({ reviews, reviewThreads }: PullRequest): void {
 
 export const isCommit = (text: string): boolean => /^[0-9a-f]{7,40}$/.test(text);
 
-/** A reason is a sentence, so that a person can see later why nothing was changed. */
+/** A person wants to see later why nothing was changed. Nobody can check the sense of it here, only that it is no single word. */
 export const isReason = (text: string): boolean => text.trim().split(/\s+/).length >= 5;
 
 async function close(number: string, why = "", threads: string[] = []): Promise<void> {
   if ((!isCommit(why) && !isReason(why)) || threads.length === 0) {
     throw new Error(
-      "Pass the pull request, then the commit with the fix or a sentence in quotes that says why it is wrong, and then the threads.",
+      "Pass the pull request, then the commit with the fix or at least five words in quotes that say why it is wrong, and then the threads.",
     );
   }
   const { reviewThreads } = await read(number);
