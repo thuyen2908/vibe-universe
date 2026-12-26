@@ -79,7 +79,10 @@ On 2026-12-25, with playwright-bdd 10.0.0 and Playwright 1.66.1, on a Mac:
 | A wrong expected result in the browser | Fails |
 
 Android and AI were stand-ins that only printed the step.
-A real Maestro run, a real Midscene run and Windows are not tried yet.
+
+On 2026-12-27 the first case ran on Android with a real Maestro, and its text did not change.
+Maestro starts in 2 seconds, and a step takes 0.1 to 2.4 seconds. The activation before it takes about a minute.
+Midscene and Windows are not tried yet.
 
 Midscene can also read Gherkin by itself, but without `Background` and `Examples`, and it calls that feature a beta.
 So our runner reads the file, and gives Midscene one step at a time.

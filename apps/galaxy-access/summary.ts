@@ -2,7 +2,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const files = globSync("reports/web/files/*/what-happened.txt", {
+const files = globSync(`reports/${process.argv[2] ?? "web"}/files/*/what-happened.txt`, {
   cwd: resolve(import.meta.dirname, "../.."),
 });
 /** Shows text as it is, also when it holds Markdown. Its frame has to be longer than every frame inside. */
@@ -19,5 +19,5 @@ for (const file of files) {
 }
 if (files.length === 0) console.log("No case left notes. The log of the job says what failed.\n");
 console.log(
-  `Video, screenshots and the text of the page: \`mise run evidence:download ${process.env["RUN"] ?? "<run>"}\``,
+  `Screenshots, and on the web also the video and the text of the page: \`mise run evidence:download ${process.env["RUN"] ?? "<run>"}\``,
 );

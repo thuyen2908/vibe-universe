@@ -61,7 +61,18 @@ run = ["pnpm exec oxlint --fix", "pnpm exec oxfmt"]
 [tasks."test:web"]
 description = "Run the web tests on staging. Needs your key for the secrets"
 # Only the values that this command needs. So a mistake in a test, or a bad package, never gets the login of the portal.
-run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD -- node apps/galaxy-access/run-web.ts"
+run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD -- node apps/galaxy-access/run-tests.ts web"
+
+[tasks."test:android"]
+description = "Run the Android tests on staging. Needs your key for the secrets, and Android Studio with a phone"
+depends = ["app:download"]
+tools = { java = "temurin-21.0.13+9.0.LTS", maestro = "cli-2.14.0" }
+run = "fnox exec --only STAGING_PORTAL_URL --only STAGING_PORTAL_USERNAME --only STAGING_PORTAL_PASSWORD -- node apps/galaxy-access/run-tests.ts android"
+
+[tasks.report]
+description = "Join the results of all platforms in reports/ to one report"
+dir = "apps/galaxy-access"
+run = "pnpm exec allure awesome --cwd ../../reports --single-file --name \"Galaxy Access\" --output ../../reports/report \"*/results\""
 
 [tasks."evidence:download"]
 description = "Get what failed tests left on GitHub. For this branch, or with the number of a pull request or run"

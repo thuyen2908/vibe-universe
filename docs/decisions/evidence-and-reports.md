@@ -28,8 +28,20 @@ Reports are public, because the repo is. So tests use only test stores with made
 - **Only one run before is kept**, in `reports/web-before`. To run a failed case more than once, first copy its folder to another place in `reports/`.
 - **On GitHub**, a run uploads the files only after a search found none of our secrets in them. The search cannot read pictures, so nothing may film or photograph a login.
 
+## What a failed Android test leaves
+
+| File in `reports/android/files/<case>` | What it shows | On GitHub too? |
+| --- | --- | --- |
+| `what-happened.txt` | The steps, with the time of each one, and the error | Yes, and on the page of the run |
+| `test-finished.png` | The screen at the end, also when the test passed | Yes |
+
+When the app could not be activated, there is only the message of the app, because a picture would show the activation code.
+
+## Commands
+
 | Command | What it does |
 | --- | --- |
+| `mise run report` | Joins the newest results of all platforms in `reports/` to one report, `reports/report` |
 | `mise run evidence:download 14` | Gets the files of the last failed run of pull request 14 into `reports/github`. It also takes the number of a run |
 | `mise run evidence:trace` | Reads the newest trace as text, for agents. Add `console` or `requests --failed` for more |
 | `mise run evidence:show` | Opens the newest trace in a window. Needs Chrome or Edge on the computer |
@@ -41,10 +53,8 @@ Everything is in the one folder `reports/`, whichever tool made it. Tools sugges
 
 ## How the report will look
 
-Not built yet.
-
-One run makes one report, for all platforms together.
-Allure calls a platform an [environment](https://allurereport.org/docs/environments), so a reader can look at everything, or choose only Web, Android or Windows.
+One run on GitHub makes one report for all platforms together. The last job of "Tests" joins the results, and the report is a file of the run, called `report`.
+GitHub Pages is not built yet, and also the choice of one platform in the report is not. Allure calls a platform an [environment](https://allurereport.org/docs/environments).
 A case with the same name on three platforms shows up as one case with three results.
 
 ```mermaid

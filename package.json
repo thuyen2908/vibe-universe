@@ -20,11 +20,9 @@
       },
       "apps/galaxy-access": {
         "entry": [
-          "run-web.ts",
-          "web/*.steps.ts"
-        ],
-        "ignoreDependencies": [
-          "allure"
+          "run-tests.ts",
+          "web/*.steps.ts",
+          "mobile/*.steps.ts"
         ]
       }
     },

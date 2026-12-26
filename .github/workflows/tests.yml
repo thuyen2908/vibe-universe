@@ -1,4 +1,4 @@
-# Runs the tests of the apps on staging. On Android it only opens the app so far, the first step of every test there.
+# Runs the tests of the apps on staging, and joins the results of all platforms in one report.
 name: Tests
 
 on:
@@ -29,7 +29,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: mise run setup
       - name: Hide our secrets in this log
-        # The key of GitHub opens only the values of the web test, so the others are skipped.
+        # The key of GitHub opens only the values that these tests need, so the others are skipped.
         run: fnox ci-redact --if-missing ignore
         env:
           FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
@@ -50,21 +50,31 @@ jobs:
           path: |
             reports/web/report/index.html
             reports/web/files
+            reports/web/results
       - name: Show what happened in failed cases on the page of this run
         if: ${{ failure() && steps.search.outcome == 'success' }}
-        run: node apps/galaxy-access/summary.ts >> "$GITHUB_STEP_SUMMARY"
+        run: node apps/galaxy-access/summary.ts web >> "$GITHUB_STEP_SUMMARY"
         env:
           RUN: ${{ github.run_id }}
 
   android:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # All runs on GitHub use the same POS profile, and taking it signs out the run before. So they wait for each other.
+    concurrency:
+      group: android-pos-profile
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       - run: mise run setup
+      - name: Hide our secrets in this log
+        run: fnox ci-redact --if-missing ignore
+        env:
+          FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
       - name: Let the emulator use the processor directly
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -78,10 +88,47 @@ jobs:
           profile: pixel_6
           cores: 4
           ram-size: 4096M
-          script: mise run android:open
-      # Only the screenshot. Logs can hold addresses of staging, and anyone can download this.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          script: mise run test:android
+        env:
+          FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
+          POS_PROFILE: POS-2
+      - name: Search the report for our secrets
+        id: search
         if: ${{ !cancelled() }}
+        run: fnox scan --values --include-ignored --if-missing ignore reports/android
+        env:
+          FNOX_AGE_KEY: ${{ secrets.FNOX_AGE_KEY }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.search.outcome == 'success' }}
         with:
           name: android
-          path: reports/android/open-app.png
+          path: |
+            reports/android/report/index.html
+            reports/android/files
+            reports/android/results
+      - name: Show what happened in failed cases on the page of this run
+        if: ${{ failure() && steps.search.outcome == 'success' }}
+        run: node apps/galaxy-access/summary.ts android >> "$GITHUB_STEP_SUMMARY"
+        env:
+          RUN: ${{ github.run_id }}
+
+  report:
+    needs: [web, android]
+    # Also when a platform failed, because then the report matters most.
+    if: ${{ !cancelled() && (needs.web.result != 'skipped' || needs.android.result != 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - run: mise run setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: reports
+      - run: mise run report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report
+          path: reports/report/index.html

@@ -3,7 +3,7 @@ Feature: Appointments
   Background:
     Given the merchant is signed in
 
-  @web
+  @web @android
   Scenario: Refuse an appointment on a past date
     When I open the appointment book
     Then the book shows today, with a column for "Any Technician"

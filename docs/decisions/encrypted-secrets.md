@@ -14,12 +14,15 @@ One change in git then reaches all of them.
 
 | List | Who can open the value | For |
 | --- | --- | --- |
-| `age`, used when nothing else is said | People and Devin | Everything, such as the admin login of the portal |
-| `github` | People, Devin and GitHub Actions | Only the values that a test on GitHub needs |
+| `age`, used when nothing else is said | People and Devin | Everything that a test on GitHub does not need, such as the key for the AI model |
+| `github` | People, Devin and GitHub Actions | Only the values that a test on GitHub needs: the login of the web app, and the admin login of the portal |
 
 A pull request can change a test, and the packages it uses, before anyone has looked at it. Then it runs on GitHub with the key of GitHub.
-So that key must not open the portal, where one login can change every store on staging.
-For the same reason, a command takes only its own values, with `fnox exec --only <NAME>`.
+So a command takes only its own values, with `fnox exec --only <NAME>`, and that key opens nothing that no test there needs.
+
+The admin login of the portal can change every store on staging, and an Android test needs it for an activation code.
+The owner decided on 2026-12-27 that GitHub may have it: only people with access to this repo can start a run with secrets, tools review every pull request, new packages wait seven days, and staging has no real customers.
+A portal account for only our test store would be safer. Use one when it can open the POS profiles, see [the portal](../../apps/galaxy-access/overview.md#galaxy-portal).
 
 Test usernames, the PINs of technicians, and every address of staging count as secrets too.
 With a public address, a stranger could flood staging with requests.
@@ -27,13 +30,13 @@ Store names, business rules and business words do not.
 
 Two places still show some of them, and the owner accepted that on 2026-12-26: the history of this repo has the address of the portal, and anyone can look inside an `.apk` in our releases.
 
-A run can show one too, and everybody can see the runs of a public repo. So the web job in `tests.yml` does three things:
+A run can show one too, and everybody can see the runs of a public repo. So the jobs in `tests.yml` do three things:
 
 - `fnox ci-redact` hides our values in the log. It skips those that GitHub cannot open, and no test there has them.
 - `fnox scan --values` searches the report and the evidence before the upload.
 - The tests write no trace there, and make no video or uncovered picture of the sign-in, see [what a failed test leaves](evidence-and-reports.md#what-a-failed-web-test-leaves).
 
-The Android job does not sign in yet, and uploads only a picture of the first screen. It needs the same when it signs in.
+An activation code changes with every run, so no search can know it. The code that activates the app hides it in the log, and nothing takes a picture before the activation is done.
 
 The history of a public repo cannot be taken back.
 When a private key leaks, change the real passwords and keys, not only the encryption.

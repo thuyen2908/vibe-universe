@@ -5,10 +5,11 @@ type: guide
 
 # Writing tests
 
-`mise run test:web` runs the web tests on staging, and makes a report in `reports/web`. It needs [your key for secrets](onboarding.md#your-key-for-secrets).
+`mise run test:web` and `mise run test:android` run the tests on staging, and make a report in `reports/web` or `reports/android`. They need [your key for secrets](onboarding.md#your-key-for-secrets).
+Run only one Android test at a time on a computer, because a second one takes the phone away from the first.
 Add `--grep "past date"` to run only the cases with these words in their name.
-When a case fails, start with `what-happened.txt` in `reports/web/files`. [Evidence](decisions/evidence-and-reports.md#what-a-failed-web-test-leaves) lists the other files and the commands to read them.
-Tests with AI, on Android and on Windows cannot run yet, see [tools](tools.md).
+When a case fails, start with `what-happened.txt` in `reports/<platform>/files`. [Evidence](decisions/evidence-and-reports.md#what-a-failed-web-test-leaves) lists the other files and the commands to read them.
+Tests with AI and tests on Windows cannot run yet, see [tools](tools.md).
 The reasons are in [one Gherkin spec for all platforms](decisions/one-spec-for-all-platforms.md).
 
 ## Where files go

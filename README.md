@@ -21,9 +21,9 @@ Every product gets its own folder, see [how to add one](docs/decisions/one-produ
 
 ## What works today 🚧
 
-The repo is new, and its first test runs: on the web, Galaxy Access refuses an appointment on a past date.
-It is written in plain English and runs on every pull request that changes a test.
-The Android app opens in an emulator, so its first real test is next. Tests that AI runs come after that.
+The repo is new, and its first test runs on the web and on Android: Galaxy Access refuses an appointment on a past date.
+It is written once, in plain English, and runs on both for every pull request that changes a test.
+Tests that AI runs come next.
 [docs/tools.md](docs/tools.md) shows which tools are set up and which come next.
 
 ## Get access 🔑
