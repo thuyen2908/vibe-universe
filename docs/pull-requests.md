@@ -141,7 +141,7 @@ We merged pull request 13 like that, and missed six findings.
 | Threads at lines of the code | Single mistakes | Fix, or answer. Close it when it is fixed |
 | The text of the review, under "Architecture findings" | Problems of the whole design. Often the most important ones | Nobody can close them. Write one comment in the pull request that says for each one what you did, or why not |
 | The text of the review, under "Minor comments" | Small mistakes without a thread | The same comment |
-| Its first comment in the pull request, which it changes again and again | The summary, and "Review limit reached" | `mise run review:ask` reads the limit. The summary is not a finding |
+| Its first comment in the pull request, which it changes again and again | The summary, "Review limit reached", and why it does not approve | `mise run review:ask` reads the limit. The summary is not a finding |
 | The check "CodeRabbit" | Only whether a review ran. "Skipping" is normal until we ask | Nothing |
 
 A review counts only for the version that it looked at. `review:ask` says when that was an older one.
@@ -179,7 +179,7 @@ GitHub asks for an approval first. When only that is missing, the owner's agent 
 
 **Some pull requests need a person who has seen the change.** A yes for the whole night does not cover them:
 
-- It changes a file that guards the repo: `.github/`, `.devin/`, `.coderabbit.yaml`, `hk.pkl` or `AGENTS.md`.
+- It changes a file that guards the repo: `.github/`, `.devin/`, `.kody/`, `.coderabbit.yaml`, `kodus-config.yml`, `hk.pkl` or `AGENTS.md`.
 - The review tool does not approve it, although nothing is open. Then it finds the change too risky.
 
 Show the person what changes, in a few sentences and with the link.

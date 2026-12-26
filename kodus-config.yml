@@ -1,0 +1,82 @@
+# Kodus reviews pull requests with an AI model that we pay ourselves. Its bot is called Kody.
+# It reads this file from main, and only while "Prefer kodus-config.yml settings" is on, see docs/setup/services.md.
+# Everything that is not here keeps the value of the Kodus website. A misspelled name is ignored without a warning.
+# All settings: https://docs.kodus.io/en/how_to_use/code_review/configs/general.md
+version: 2.0
+
+# Our agents ask for a review when the work is finished. Otherwise every push would cost money.
+automatedReviewActive: false
+runOnDraft: false
+
+# A person decides what is merged, see docs/pull-requests.md.
+pullRequestApprovalActive: false
+
+# The description becomes the commit message, so Kody must not replace it.
+summary:
+  generatePRSummary: false
+
+reviewOptions:
+  bug: true
+  security: true
+  performance: false # Our tests wait for an app. Nothing here has to be fast.
+  business_logic: false # It needs access to Linear.
+repoInstructionsEnabled: true # AGENTS.md
+suggestionControl:
+  severityLevelFilter: medium
+
+# An agent such as Devin answers every finding. Without this, two agents would talk to each other on our money.
+conversation:
+  implicitReplies: false
+
+# This list replaces the one of Kodus, which skips every JSON file, also the rules of GitHub in .github/rulesets.
+ignorePaths:
+  - pnpm-lock.yaml
+  - mise.lock
+  - "**/*.{webp,png,jpg,gif,svg,ico}"
+  # Copies of skills from other projects.
+  - .agents/skills/{grill-me,grilling,humanizer}/**
+
+# High risk gets the deeper review with the stronger model. Only in the trial and in the Teams plan.
+riskAssessmentActive: true
+riskReviewRouting:
+  noRisk: balanced
+  riskFound: heavy
+riskCriteria:
+  - id: andromeda-salon
+    name: Real salons and secrets
+    enabled: true
+    instructions: >-
+      The change could reach the store of a real salon or a real customer, or run against production. Or a username,
+      password, PIN, activation code, key or address of staging could end up readable in the repo, a log, a report,
+      a screenshot or a video.
+  - id: andromeda-agents
+    name: What agents may do
+    enabled: true
+    instructions: >-
+      The change gives agents more or less freedom, for example about merging, secrets, test stores or money.
+      A clearer sentence with the same meaning is no risk.
+    includedFiles:
+      - AGENTS.md
+      - .agents/skills/**
+      - docs/workflow.md
+      - docs/pull-requests.md
+  - id: andromeda-guards
+    name: Files that guard the repo
+    enabled: true
+    instructions: The change loosens a check, a review or a permission.
+    includedFiles:
+      - .github/**
+      - .devin/**
+      - .kody/**
+      - kodus-config.yml
+      - .coderabbit.yaml
+      - hk.pkl
+  # Rules of Kodus that would call most of our normal changes risky.
+  - id: kodus-shared-contract
+    enabled: false
+  - id: kodus-broad-change
+    enabled: false
+  - id: kodus-concurrency
+    enabled: false
+  - id: kodus-ai-behavior
+    enabled: false

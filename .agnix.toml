@@ -1,3 +1,5 @@
+# Kodus writes a reference to a file in its own way, which agnix does not know.
+exclude = [".kody/**"]
 # The rest of the config is agnix's default.
 
 [[overrides]]

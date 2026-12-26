@@ -17,6 +17,24 @@ export function minutesToWait(text: string): number | undefined {
   return hours * 60 + minutes + 1;
 }
 
+/** GitHub also calls it a review when the tool only answers in a thread. That one has no text and no result. */
+export function isReview({ state, bodyText }: { state: string; bodyText: string }): boolean {
+  return state !== "COMMENTED" || bodyText.trim() !== "";
+}
+
+interface Check {
+  name: string;
+  state: string;
+  completedAt: string;
+}
+
+/** A review that finds nothing new, but may not approve, writes no review on GitHub. Only the check of the tool tells that it ran. */
+export function hasFinished(checks: Check[], asked: string): boolean {
+  return checks.some(
+    ({ name, state, completedAt }) => name === tool.name && state === "SUCCESS" && completedAt > asked,
+  );
+}
+
 interface PullRequest {
   isDraft: boolean;
   headRefOid: string;
@@ -52,7 +70,7 @@ async function read(number: string): Promise<PullRequest> {
     repository(owner: $owner, name: $repo) { pullRequest(number: $number) {
       isDraft
       headRefOid
-      reviews(last: 50) { nodes { author { login } submittedAt state bodyText commit { oid } } }
+      reviews(last: 100) { nodes { author { login } submittedAt state bodyText commit { oid } } }
       comments(last: 50) { nodes { author { login } updatedAt body } }
       reviewThreads(last: 100) { totalCount nodes { id isResolved path line comments(first: 1) { nodes { bodyText } } } }
     } } }`;
@@ -88,12 +106,21 @@ async function checksAreGreen(number: string): Promise<void> {
   if (failed) throw new Error(`Not asked, because a check fails. Fix it first:\n${stdout}`);
 }
 
+async function readChecks(number: string): Promise<Check[]> {
+  // It exits with an error while a check is running or has failed, but prints all of them.
+  const { stdout } = await execa("gh", ["pr", "checks", number, "--json", "name,state,completedAt"], {
+    reject: false,
+  });
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the fields above are exactly these
+  return JSON.parse(stdout || "[]") as Check[];
+}
+
 /** Stops when a review would be wasted. It runs before every request, because much can change while we wait for the limit. */
 async function mayAsk(number: string): Promise<void> {
   const before = await read(number);
   if (before.isDraft)
     throw new Error(`Not asked, because it is a draft. When it is ready: gh pr ready ${number}`);
-  if (byTool(before.reviews.nodes).length >= mostReviews) {
+  if (byTool(before.reviews.nodes).filter(isReview).length >= mostReviews) {
     throw new Error(
       `Not asked, because it had ${mostReviews} reviews. Call a person, see docs/pull-requests.md.`,
     );
@@ -108,14 +135,24 @@ async function ask(number: string): Promise<void> {
   while (Date.now() < end) {
     // oxlint-disable-next-line no-await-in-loop -- looks again and again until the review is there
     await wait(30_000);
+    // Before the reviews, because the tool finishes its check after it has written its review.
+    // oxlint-disable-next-line no-await-in-loop
+    const finished = hasFinished(await readChecks(number), asked);
     // oxlint-disable-next-line no-await-in-loop
     const now = await read(number);
-    const review = byTool(now.reviews.nodes).find(({ submittedAt }) => submittedAt > asked);
+    const review = byTool(now.reviews.nodes)
+      .filter(isReview)
+      .find(({ submittedAt }) => submittedAt > asked);
     if (review) {
       console.log(`${tool.name} answered: ${review.state}.`);
       if (review.commit?.oid !== now.headRefOid) {
         console.log("It looked at an older version, so the newest commits have no review yet.");
       }
+      show(now);
+      return;
+    }
+    if (finished) {
+      console.log(`${tool.name} found nothing new. Everything below is from before.`);
       show(now);
       return;
     }
@@ -139,7 +176,7 @@ async function ask(number: string): Promise<void> {
 
 function show({ reviews, reviewThreads }: PullRequest): void {
   // Some findings are only in the text of the review and have no thread, so nobody can close them.
-  const text = byTool(reviews.nodes).at(-1)?.bodyText.trim();
+  const text = byTool(reviews.nodes).findLast(isReview)?.bodyText.trim();
   if (text) console.log(`\n=== The last review says:\n${text}`);
 
   const open = reviewThreads.nodes.filter(({ isResolved }) => !isResolved);

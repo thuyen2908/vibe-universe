@@ -53,6 +53,7 @@ Versions are in `mise.toml` and the `package.json` files.
 | --- | --- | --- |
 | Devin | Cloud agent | See [the decision](decisions/devin-and-claude-code.md) and [its setup](setup/devin.md) |
 | playwright-cli | Gives agents a browser | From the makers of Playwright |
+| Kodus | Reviews pull requests with an AI model that we pay ourselves | Free without a limit, see [the comparison](decisions/code-review.md#others-we-looked-at) and [how to connect it](setup/services.md#kodus) |
 | Midscene, OpenRouter | Does the steps with AI on web, Android, iOS and Windows, and pays for the AI model | See [the decision](decisions/ai-specs-first.md) |
 | Playwright or Appium with WinCore | Coded Windows tests | Depends on the app, see [the decision](decisions/windows-tool.md) |
 | GitHub Pages | Shows the reports on a web page | See [the design](decisions/evidence-and-reports.md#how-the-report-will-look) |
