@@ -24,16 +24,16 @@ Run the command for the person, and do not explain it. They never have to type o
 | Where it failed | What to do |
 | --- | --- |
 | A pull request or a run on GitHub | `mise run evidence:download <number>`. Without a number, it takes the last failed run of this branch |
-| On this computer | It is in `reports/`. The run before is in `reports/web-before` |
+| On this computer | It is in `reports/web` or `reports/android`. The run before is in `reports/web-before` or `reports/android-before` |
 | Nowhere yet, a person reports a bug | Go to step 3, and use their steps. Ask only for what you cannot find out: where, which role, what they expected, how often |
 
-[What a failed web test leaves](../../../docs/decisions/evidence-and-reports.md#what-a-failed-web-test-leaves) explains the files. Android leaves only a screenshot so far.
+[What a failed web test leaves](../../../docs/decisions/evidence-and-reports.md#what-a-failed-web-test-leaves) explains the files, and so does the part about [Android](../../../docs/decisions/evidence-and-reports.md#what-a-failed-android-test-leaves).
 
 ## 2. Read it, in this order
 
 1. `what-happened.txt`: the steps, and what the app said in between. Often this is the answer.
-2. The screenshot, and `video.webm` for what came before it. To look at one moment, cut a picture out. With ffmpeg: `ffmpeg -ss 12 -i video.webm -frames:v 1 .scratch/moment.png`.
-3. `error-context.md`: the text of the page at the end.
+2. The screenshot, and `video.webm`, on Android `video.mp4`, for what came before it. To look at one moment, cut a picture out. With ffmpeg: `ffmpeg -ss 12 -i <video> -frames:v 1 .scratch/moment.png`.
+3. `error-context.md`: the text of the page at the end. Only on the web.
 4. The page of the feature, for [probable bugs](../../../apps/galaxy-access/features/appointments.md#probably-bugs) that we already know, and the board for a ticket about it.
 5. The code of the step that failed, and what changed in it: `git log -5 -- <file>`.
 
@@ -43,7 +43,7 @@ Copy the evidence of a run on this computer first, because only one run before i
 
 1. Run only what failed, up to three times. More often only after asking:
    - **Web:** `mise run test:web --grep "<words of its name>"`. Every run signs in to staging.
-   - **Android:** `mise run android:open`. When an emulator is already running, ask first, because the command empties the staging app in it. The machine of GitHub is slower, so a failure there may not happen here. Then say so, and look at its log with `gh run view <run> --log-failed`.
+   - **Android:** `mise run test:android --grep "<words of its name>"`. When an emulator is already running, ask first, because the command empties the staging app in it. It also takes over the POS profile `POS-3`, and signs out the computer that used it before. So ask too when somebody else may run Android tests now. The machine of GitHub is slower, so a failure there may not happen here. Then say so, and look at its video, or at its log with `gh run view <run> --log-failed`.
 2. When a web test fails here, read the trace: `mise run evidence:trace`. It shows every click, server call and message of the browser. A person can open the same in a window with `mise run evidence:show`.
 3. For a bug without a test, write a temporary case with the steps, and do not commit it.
 4. When it happens each time, leave out one step at a time, and stop when every step that is left is needed.
