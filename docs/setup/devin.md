@@ -37,9 +37,9 @@ The rest stays as Devin sets it.
 | Devin | Open pull requests as drafts: on | See [draft or ready](../pull-requests.md#draft-or-ready) |
 | Devin | Restrict pull request comments: on | The repo is public, and a stranger's comment must not give Devin work |
 | Devin | Session details in pull requests: off | The description becomes the commit message |
-| Devin | Responding to bots: only `coderabbitai[bot]` | Devin sees the findings of CodeRabbit, and never talks to another bot |
+| Devin | Responding to bots: only `coderabbitai[bot]` and `kody-ai[bot]` | Devin sees the findings of CodeRabbit and Kodus, and never talks to another bot |
 | Devin | Pull request author: Devin | The owner can approve it, because nobody can approve their own |
-| Review | Let Devin Review edit the description: off | Same reason as above. Another [tool](../pull-requests.md#ask-for-a-review) reviews our pull requests |
+| Review | Let Devin Review edit the description: off | Same reason as above. Other [tools](../pull-requests.md#ask-for-a-review) review our pull requests |
 | Preferences | Auto-approve child sessions, workflows and actions: off | Devin asks before it spends more or changes a setting |
 | Preferences | Pre-approve testing: off | Our tests make the [evidence](../pull-requests.md#evidence) |
 

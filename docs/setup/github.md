@@ -52,7 +52,7 @@ The rule also looks at the branch of a pull request: one commit without a signat
 So everyone sets up [signing](../onboarding.md#signed-commits) before their first commit, and [Devin](devin.md) needs its own key.
 
 A pull request needs one approval from someone else, because GitHub does not let people approve their own.
-Our [review tool](../decisions/code-review.md) can give it.
+[CodeRabbit](../decisions/code-review.md) can give it.
 The owner can merge without one, through the bypass.
 
 The admins' bypass lets the owner push straight to `main` while the setup still changes a lot.

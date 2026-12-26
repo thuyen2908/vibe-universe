@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { hasFinished, isReview, minutesToWait } from "./review.ts";
+import { failedChecks, hasFinished, isReview, minutesToWait } from "./review.ts";
 
 test("waits as long as the tool says, and one minute more", () => {
   expect(minutesToWait("> **Next included review available in 40 minutes.**")).toBe(41);
@@ -17,11 +17,24 @@ test("does not take an answer in a thread for a review", () => {
   expect(isReview({ state: "APPROVED", bodyText: "" })).toBe(true);
 });
 
-test("sees a review that found nothing new", () => {
+const check = { name: "CodeRabbit", state: "SUCCESS", completedAt: "2026-12-26T16:05:14Z" };
+
+test("sees in the check of a tool that it has finished", () => {
   const asked = "2026-12-26T15:59:15Z";
-  const check = { name: "CodeRabbit", state: "SUCCESS", completedAt: "2026-12-26T16:05:14Z" };
-  expect(hasFinished([check], asked)).toBe(true);
-  expect(hasFinished([{ ...check, state: "SKIPPED" }], asked)).toBe(false);
-  expect(hasFinished([{ ...check, completedAt: "2026-12-26T15:03:20Z" }], asked)).toBe(false);
-  expect(hasFinished([{ ...check, name: "web" }], asked)).toBe(false);
+  expect(hasFinished([check], "CodeRabbit", asked)).toBe(true);
+  expect(hasFinished([check], "CodeRabbit")).toBe(true);
+  expect(hasFinished([check], "Kody Code Review", asked)).toBe(false);
+  expect(hasFinished([{ ...check, state: "SKIPPED" }], "CodeRabbit", asked)).toBe(false);
+  expect(hasFinished([check], "CodeRabbit", "2026-12-26T16:10:00Z")).toBe(false);
+});
+
+test("lets a failing test stop a review, but not a failing review tool", () => {
+  const web = { ...check, name: "web" };
+  expect(failedChecks([web, { ...web, state: "FAILURE" }])).toEqual(["web: FAILURE"]);
+  expect(
+    failedChecks([
+      { ...check, state: "FAILURE" },
+      { ...web, state: "SKIPPED" },
+    ]),
+  ).toEqual([]);
 });

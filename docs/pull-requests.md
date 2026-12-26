@@ -61,7 +61,7 @@ Open a **draft** as long as one of these is true:
 When none is true any more, mark it ready with `gh pr ready <number>`.
 When one becomes true again, go back with `gh pr ready <number> --undo`.
 
-A draft tells people that they do not need to read it yet. Its ticket stays in In Progress, and the review tool skips it.
+A draft tells people that they do not need to read it yet. Its ticket stays in In Progress, and the review tools skip it.
 
 ## For agents
 
@@ -77,13 +77,20 @@ Add `--draft` when it is [not ready](#draft-or-ready).
 Before you open it, check that no `<!--` is left, and that the diff holds only what the ticket asks for.
 When the work changes after a review, update the description too.
 
-## Does it need a review?
+## How risky is it?
 
-The [review tool](decisions/code-review.md) reviews only a few pull requests per hour, so keep its reviews for changes that need one.
+Two [AI tools](decisions/code-review.md) review our pull requests:
+
+| Risk | Kodus | CodeRabbit |
+| --- | --- | --- |
+| Low | Yes, by itself when the pull request is [ready](#draft-or-ready) | No |
+| High | Yes, by itself | Yes, when the agent asks |
+
+CodeRabbit reviews only about one pull request per hour, so keep it for changes that need it.
 The agent that made the change decides, when the work is finished.
 
 Read the whole diff first, with `git diff origin/main...HEAD`. Judge what is in it, not what you meant to do.
-Ask for a review when one answer is yes:
+The risk is high when one answer is yes:
 
 | Question | Yes, for example |
 | --- | --- |
@@ -94,28 +101,30 @@ Ask for a review when one answer is yes:
 | Does it change what an agent may do? | A rule in `AGENTS.md` about merging, secrets or stores |
 | Are you unsure about one of these? | |
 
-When every answer is no, the risk is low, and it needs no review. A clearer sentence or a new link are such changes.
-A small diff is no reason to skip the review, because one changed line can make a test useless.
+When every answer is no, the risk is low. A clearer sentence or a new link are such changes.
+A small diff can still be a high risk, because one changed line can make a test useless.
 
 Write the decision under "How I checked it", with the reason:
 
-- "Risk: low, only the wording of two pages. No review."
-- "Risk: a shared step changed. It gets a review."
+- "Risk: low, only the wording of two pages."
+- "Risk: high, a shared step changed. It also gets CodeRabbit."
 
-Without a review there is no approval of the tool, so the person who allows the merge also approves.
-A person can always ask for a review.
+Kodus never approves, so with a low risk the person who allows the merge also approves.
+A person can always ask for both reviews.
 
 ## Ask for a review
 
-An AI tool reviews the pull requests that [need it](#does-it-need-a-review), and [may approve them](decisions/code-review.md). Now it is CodeRabbit.
 The agent that opened the pull request does this without asking first:
 
-1. Read your whole change once more, like a reviewer would. Fix what you find, because a review is too scarce for simple mistakes.
-2. When the pull request is [ready](#draft-or-ready), run this in the background. It waits for green checks, asks, waits when the limit is used up, and shows the findings. That can take more than an hour, so go on with other work:
+1. Read your whole change once more, like a reviewer would. Fix what you find, because reviews are too scarce for simple mistakes.
+2. When the pull request is [ready](#draft-or-ready), run this in the background for each tool that the [risk](#how-risky-is-it) asks for, and go on with other work:
 
    ```sh
-   mise run review:ask <number>
+   mise run review:ask <number> kodus
+   mise run review:ask <number> coderabbit
    ```
+
+   It waits for green checks and for a review that is already running, asks if the tool has not seen this version, and shows the findings. Kodus can take 20 minutes. CodeRabbit can take more than an hour when its limit is used up.
 
 3. Check each finding against the code and the ticket. They are opinions, not orders.
    Read [every part of the answer](#read-the-answer), not only the open threads.
@@ -126,7 +135,7 @@ The agent that opened the pull request does this without asking first:
      ```
 
    - **It is wrong:** answer in its thread on GitHub with the reason. The tool closes it when it agrees. Never close this one yourself, so that a person can see it.
-4. Push all fixes together, and ask again. A pull request gets at most **three** reviews: one, one after the fixes, and one more when something is still open after that.
+4. Push all fixes together, and ask the same tools again. A pull request gets at most **three** reviews from each tool: one, one after the fixes, and one more when something is still open after that.
 
 Never write a comment that orders an approval, such as `@coderabbitai approve`, or that closes everything, such as `@coderabbitai resolve`.
 
@@ -144,6 +153,12 @@ We merged pull request 13 like that, and missed six findings.
 | Its first comment in the pull request, which it changes again and again | The summary, "Review limit reached", and why it does not approve | `mise run review:ask` reads the limit. The summary is not a finding |
 | The check "CodeRabbit" | Only whether a review ran. "Skipping" is normal until we ask | Nothing |
 
+| Kodus writes | What it holds | What to do |
+| --- | --- | --- |
+| Threads at lines of the code | All its findings. Many can be wrong, so try each one before you change anything | Fix, or answer. Close it when it is fixed |
+| A comment for each review, "Code Review Started" and later "Completed" | Nothing about the change | Nothing |
+| The check "Kody Code Review" | Only whether a review ran. When it failed, the reason is on the website of Kodus | Call the owner when it failed |
+
 A review counts only for the version that it looked at. `review:ask` says when that was an older one.
 When we add another tool, it gets its own table here, before anyone relies on it.
 
@@ -151,7 +166,7 @@ When we add another tool, it gets its own table here, before anyone relies on it
 
 Stop and call the person who gave you the ticket when one of these is true:
 
-- All three reviews are used, and a finding is still open.
+- All three reviews of a tool are used, and a finding is still open.
 - You explained why a finding is wrong, the tool does not agree, and there is nothing else to fix.
 - A finding would change the expected result of a test, a business rule, or something the ticket does not ask for.
 - `mise run review:ask` says that there was no answer.
@@ -165,7 +180,7 @@ Set the pull request back to [draft](#draft-or-ready) when the work has to wait 
 A pull request is ready to merge when all of this is true:
 
 - the checks on GitHub are green
-- no thread is open, and it got a review if it [needs one](#does-it-need-a-review)
+- no thread is open, and it got the reviews for [its risk](#how-risky-is-it)
 - a person said that it may be merged. One yes counts for every pull request that it names, or for the whole [night](../.agents/skills/night-run/SKILL.md)
 
 Then the agent merges it, always as one commit, and only the version that was checked:
@@ -180,7 +195,7 @@ GitHub asks for an approval first. When only that is missing, the owner's agent 
 **Some pull requests need a person who has seen the change.** A yes for the whole night does not cover them:
 
 - It changes a file that guards the repo: `.github/`, `.devin/`, `.kody/`, `.coderabbit.yaml`, `kodus-config.yml`, `hk.pkl` or `AGENTS.md`.
-- The review tool does not approve it, although nothing is open. Then it finds the change too risky.
+- The risk is high and CodeRabbit does not approve it, although nothing is open. Then it finds the change too risky.
 
 Show the person what changes, in a few sentences and with the link.
 Merge after a yes that names this pull request.

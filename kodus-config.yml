@@ -4,8 +4,10 @@
 # All settings: https://docs.kodus.io/en/how_to_use/code_review/configs/general.md
 version: 2.0
 
-# Our agents ask for a review when the work is finished. Otherwise every push would cost money.
-automatedReviewActive: false
+# One review by itself, when a pull request is ready. After that our agents ask, because each review costs money.
+automatedReviewActive: true
+reviewCadence:
+  type: manual
 runOnDraft: false
 
 # A person decides what is merged, see docs/pull-requests.md.

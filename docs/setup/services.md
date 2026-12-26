@@ -35,7 +35,7 @@ Three settings are not in that file:
 | --- | --- | --- |
 | CodeRabbit, **Review**, the repo, **Configuration source** | The default branch, and **Allow configuration changes from trusted PRs** off | A pull request cannot loosen the rules for its own review. The switch only shows up after choosing the branch, and is on at first |
 | CodeRabbit, **Review, PR Automations** | None | They could merge or change code |
-| Devin, **Settings, Devin, Responding to bots** | Only `coderabbitai[bot]` | Devin sees the findings, and answers no other bot |
+| Devin, **Settings, Devin, Responding to bots** | Only `coderabbitai[bot]` and `kody-ai[bot]`, the bot of Kodus | Devin sees the findings, and answers no other bot |
 
 An answer does not prove that approvals work. Check these once, and again after a change of the rules on GitHub:
 
@@ -45,8 +45,7 @@ An answer does not prove that approvals work. Check these once, and again after 
 
 ## Kodus
 
-Being set up since 2026-12-26, and it has not reviewed anything yet.
-Its config is `kodus-config.yml`, and its rules in `.kody/rules` point to our pages, so each rule is written once.
+Its config is `kodus-config.yml`, see [the decision](../decisions/code-review.md#kodus-for-every-pull-request), and its rules in `.kody/rules` point to our pages, so each rule is written once.
 These settings are not in the file:
 
 | Where | Setting | Why |
@@ -56,8 +55,14 @@ These settings are not in the file:
 | **Code review, Kody Rules, Configuration**, for this repo | **Generate from past reviews**: off | Otherwise Kodus writes rules of its own from old review comments. It cannot be set in the file |
 | **Code review, General** and **What Kody writes**, for all repos | **Automated code review** and **Write a summary on every pull request**: off | When Kodus cannot read the file, it must not review every push or replace our descriptions |
 | **AI providers** | OpenRouter, with a key of its own that has a limit | Another company holds this key, and it pays every review |
+| **AI providers**, each model, **Advanced settings** | **Thinking**: Medium | It starts as "Off", also for models that need it to find bugs |
+| **AI providers**, any model, **Advanced settings** | **Pin providers**: `mistral/zdr, moonshotai/mxfp4`. **Allow fallbacks**: off | Many hosts offer the same model in different quality. These are the makers, and `zdr` means that Mistral does not keep our data |
 | **Code review, Routing** | Balanced model: Mistral 5 Flash. Heavy model: Kimi K3.1 Pro | A stronger model for high risk. Only in the trial and in the Teams plan |
 | **Repositories, PR author filters** | Devin is not excluded | Kodus excludes bots by itself, and Devin opens pull requests |
+
+All models share one list under **Pin providers**, although you see it in each model.
+So a new model needs its host in that list, or none of its reviews can run.
+**Test** does not notice this, because it does not call the model. Look at the first review instead.
 
 ## Who may write in the repo
 
