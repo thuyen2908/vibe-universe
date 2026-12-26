@@ -45,7 +45,18 @@ We are on a trial of the paid plan until about 2027-01-01, and use it to compare
 | Kimi K3.1 Pro, in the deeper "heavy" mode | Changes in which Kodus finds a risk, by the rules in our config | None, because risk and heavy mode need the paid plan |
 
 Kodus judges the risk by itself, and it can differ from what the agent wrote in the pull request.
-The first review ran on a model of the trial: three findings, all wrong. So agents try a finding before they fix it.
+
+The first comparison, all on the same version of [pull request 19](https://github.com/thuyen2908/andromeda/pull/19):
+
+| Reviewer | Right, and fixed | True, but too small to fix | Wrong | Time | Cost |
+| --- | --- | --- | --- | --- | --- |
+| CodeRabbit | 5 | 3 | 1 | 7 minutes | Free |
+| Kimi K3.1 Pro, heavy | 2 | 1 | 4 | 8 minutes | $1.14 |
+| Mistral 5 Flash | 3 | 1 | 0 | 3 minutes | $0.05 |
+
+Kodus also checks our own rules with Mistral, for about $0.06 to $0.10 per review.
+Mistral came last and could see the comments of the others, and one pull request proves little. So compare a few more before the trial ends.
+A model of the trial had three findings on another pull request, all wrong. So agents try a finding before they fix it.
 
 ## Others we looked at
 
