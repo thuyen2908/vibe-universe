@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { failedChecks, hasFinished, isReview, minutesToWait, runningChecks } from "./review.ts";
+import { failedChecks, hasFinished, haveEnded, isReview, minutesToWait } from "./review.ts";
 
 test("waits as long as the tool says, and one minute more", () => {
   expect(minutesToWait("> **Next included review available in 40 minutes.**")).toBe(41);
@@ -38,8 +38,15 @@ test("lets a failing test stop a review, but not a failing review tool", () => {
 });
 
 test("waits for our own checks and for the same tool, but not for the other tool", () => {
+  const web = { ...check, name: "web" };
   const pending = { state: "PENDING" };
-  expect(runningChecks([{ ...check, name: "web", ...pending }], "CodeRabbit")).toEqual(["web"]);
-  expect(runningChecks([{ ...kodus, ...pending }], "Kody Code Review")).toEqual(["Kody Code Review"]);
-  expect(runningChecks([{ ...kodus, ...pending }], "CodeRabbit")).toEqual([]);
+  expect(haveEnded([web, check], "CodeRabbit")).toBe(true);
+  expect(haveEnded([{ ...web, ...pending }], "CodeRabbit")).toBe(false);
+  expect(haveEnded([web, { ...kodus, ...pending }], "Kody Code Review")).toBe(false);
+  expect(haveEnded([web, { ...kodus, ...pending }], "CodeRabbit")).toBe(true);
+});
+
+test("does not take a list without our own checks for finished", () => {
+  expect(haveEnded([], "CodeRabbit")).toBe(false);
+  expect(haveEnded([{ ...kodus, state: "SKIPPED" }], "CodeRabbit")).toBe(false);
 });

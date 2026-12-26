@@ -69,13 +69,12 @@ export function failedChecks(checks: Check[]): string[] {
     .map(({ name, state }) => `${name}: ${state}`);
 }
 
-/** What has to end before we ask: our own checks, and a review by this tool. The other tool may take its time. */
-export function runningChecks(checks: Check[], tool: string): string[] {
-  const others = new Set(Object.values(tools).map(({ check }) => check));
-  others.delete(tool);
-  return checks
-    .filter(({ name, state }) => !others.has(name) && running.includes(state))
-    .map(({ name }) => name);
+/** Whether our own checks and a review by this tool have ended. The other tool may take its time. */
+export function haveEnded(checks: Check[], tool: string): boolean {
+  const ofTools = new Set(Object.values(tools).map(({ check }) => check));
+  const ours = checks.filter(({ name }) => !ofTools.has(name));
+  const ofThisTool = checks.filter(({ name }) => name === tool);
+  return ours.length > 0 && ![...ours, ...ofThisTool].some(({ state }) => running.includes(state));
 }
 
 interface PullRequest {
@@ -148,14 +147,19 @@ async function post(tool: Tool, number: string): Promise<string> {
 }
 
 async function checksAreGreen(tool: Tool, number: string): Promise<void> {
-  let checks = await readChecks(number);
-  while (runningChecks(checks, tool.check).length > 0) {
+  const end = Date.now() + minutesToAnswer * 60_000;
+  let checks: Check[] = [];
+  // After a push, GitHub adds the checks one after another. So they have to be finished twice in a row.
+  for (let finished = 0; finished < 2;) {
+    if (Date.now() > end) {
+      throw new Error("Not asked, because the checks did not finish. Look at the pull request on GitHub.");
+    }
     // oxlint-disable-next-line no-await-in-loop -- looks again and again until the checks have ended
-    await wait(15_000);
-    // oxlint-disable-next-line no-await-in-loop
     checks = await readChecks(number);
+    finished = haveEnded(checks, tool.check) ? finished + 1 : 0;
+    // oxlint-disable-next-line no-await-in-loop
+    if (finished < 2) await wait(15_000);
   }
-  if (checks.length === 0) throw new Error("Not asked, because GitHub shows no checks. Try again.");
   const failed = failedChecks(checks);
   if (failed.length > 0)
     throw new Error(`Not asked, because a check fails. Fix it first:\n${failed.join("\n")}`);
