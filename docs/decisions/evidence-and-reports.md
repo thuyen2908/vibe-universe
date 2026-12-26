@@ -28,7 +28,14 @@ Reports are public, because the repo is. So tests use only test stores with made
 - **Only one run before is kept**, in `reports/web-before`. To run a failed case more than once, first copy its folder to another place in `reports/`.
 - **On GitHub**, a run uploads the files only after a search found none of our secrets in them. The search cannot read pictures, so nothing may film or photograph a login.
 
-Get the files of a run on GitHub with `gh run download <run> --name web --dir reports/github`.
+| Command | What it does |
+| --- | --- |
+| `mise run evidence:download 14` | Gets the files of the last failed run of pull request 14 into `reports/github`. It also takes the number of a run |
+| `mise run evidence:trace` | Reads the newest trace as text, for agents. Add `console` or `requests --failed` for more |
+| `mise run evidence:show` | Opens the newest trace in a window. Needs Chrome or Edge on the computer |
+| `mise run evidence:clean` | Shows how much space all evidence takes, in all worktrees, and moves it to the trash after a yes. The space is free when you empty the trash |
+
+The skill [tests-investigate](../../.agents/skills/tests-investigate/SKILL.md) says how to get from these files to the reason.
 
 Everything is in the one folder `reports/`, whichever tool made it. Tools suggest a folder each, such as `test-results`, `playwright-report` or `allure-results`, and then git, uploads and cleaning up need to know all of them.
 

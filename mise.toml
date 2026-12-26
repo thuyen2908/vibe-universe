@@ -63,6 +63,23 @@ description = "Run the web tests on staging. Needs your key for the secrets"
 # Only the values that this command needs. So a mistake in a test, or a bad package, never gets the login of the portal.
 run = "fnox exec --only STAGING_WEB_URL --only STAGING_WEB_USERNAME --only STAGING_WEB_PASSWORD -- node apps/galaxy-access/run-web.ts"
 
+[tasks."evidence:download"]
+description = "Get what failed tests left on GitHub. For this branch, or with the number of a pull request or run"
+run = "node apps/galaxy-access/evidence.ts download"
+
+[tasks."evidence:trace"]
+description = "Read the newest trace of a failed web test as text. It holds a login, so keep it here"
+run = "node apps/galaxy-access/evidence.ts trace"
+
+[tasks."evidence:show"]
+description = "Open the newest trace of a failed web test in a window"
+run = "node apps/galaxy-access/evidence.ts show"
+
+[tasks."evidence:clean"]
+description = "Move all evidence of all worktrees to the trash. Shows the size and asks first"
+interactive = true
+run = "node apps/galaxy-access/evidence.ts clean"
+
 [tasks."android:open"]
 description = "Open the Android app in an emulator, the first step of every Android test"
 depends = ["app:download"]

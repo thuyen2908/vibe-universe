@@ -22,6 +22,7 @@ The first web test runs on staging with `mise run test:web`. What works so far i
 | Does my change need a review, and how do I ask for it? | [docs/pull-requests.md](docs/pull-requests.md#does-it-need-a-review) |
 | How do I write code? | [docs/writing-code.md](docs/writing-code.md) |
 | How do I write a test? | [docs/writing-tests.md](docs/writing-tests.md) |
+| Why did a test fail, or can you confirm this bug? | The skill [tests-investigate](.agents/skills/tests-investigate/SKILL.md) |
 | How do I get, add or choose an `.apk` or `.exe`? | [docs/app-files.md](docs/app-files.md) |
 | How do I write a page? | [docs/writing-pages.md](docs/writing-pages.md) |
 | How do I add, change or remove a rule? | [docs/writing-rules.md](docs/writing-rules.md) |
@@ -29,7 +30,7 @@ The first web test runs on staging with `mise run test:web`. What works so far i
 | "Support Windows", or another new platform for the tests we have | [tickets-new](.agents/skills/tickets-new/SKILL.md#support-a-new-platform) |
 | How do I add another product? | [docs/decisions/one-product-folder.md](docs/decisions/one-product-folder.md#another-product) |
 
-Skills are in `.agents/skills`: `tickets-new`, `tickets-update` and `tickets-claim`, `night-run` to work alone while the person is away, `grill-me` to question a plan, and `humanizer` to give a text [our voice](docs/writing-pages.md#our-voice).
+Skills are in `.agents/skills`: `tickets-new`, `tickets-update` and `tickets-claim`, `tests-investigate` for a failed test or a bug, `night-run` to work alone while the person is away, `grill-me` to question a plan, and `humanizer` to give a text [our voice](docs/writing-pages.md#our-voice).
 Do not edit `grill-me`, `grilling` and `humanizer`, because they are [copies](docs/tools.md#set-up).
 Never edit `.claude/skills`, because `mise run setup` overwrites it.
 
