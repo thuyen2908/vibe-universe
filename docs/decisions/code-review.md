@@ -86,9 +86,10 @@ So Kimi K3.2 Flash could not name the leak of a code that Mistral had found befo
 
 Compare like this from now on, on the next three pull requests with real code:
 
-1. Before the first review, open a draft with the same changes for each other model, and add an empty commit with `[skip ci]`, so that the tests do not run twice.
-2. Choose the model in the panel of Kodus, then ask for the review in the draft with `@kody review --balanced`.
-3. Try every finding, add a line for each model to the table, and close the drafts.
+1. Before the first review, make a branch with the same changes for each other model. Add an empty commit with `[skip ci]`, so that the tests do not run twice, and only then open a draft from it.
+2. Choose the model in the panel of Kodus, and ask for the review in the draft with `@kody review --balanced`. The choice counts for every pull request, so open no other one until it is done.
+3. Set the model back to Mistral 5 Flash.
+4. Try every finding, add a line for each model to the table, and close the drafts.
 
 Then judge again, Kimi K3.2 Flash first.
 A model of the trial had three findings on another pull request, all wrong.

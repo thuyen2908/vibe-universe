@@ -42,7 +42,7 @@ It shows the person that the work is right, without running anything. A list of 
 
 | The work | Evidence |
 | --- | --- |
-| A test of the app | Name the comment "Open the report with the videos". GitHub writes it, and changes it after every run, so it always has the [newest videos](decisions/evidence-and-reports.md#see-what-a-test-does). And one line about how it [failed on purpose](writing-tests.md#all-tests), because a video of a passing test cannot show that |
+| A test of the app | Name the comment "Open the report with the videos". GitHub writes it, and keeps it up to date with the [newest videos](decisions/evidence-and-reports.md#see-what-a-test-does). Check that it names your last commit that changed a test. And one line about how it [failed on purpose](writing-tests.md#all-tests), because a video of a passing test cannot show that |
 | A test that fails because of the app | The same comment, and the message of the app from `what-happened.txt` |
 | Scripts and setup | The output or the picture that shows it working, such as the page on GitHub |
 | Docs and skills | Nothing, when the change speaks for itself. The checks are on GitHub anyway |

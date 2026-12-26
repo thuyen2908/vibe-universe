@@ -12,7 +12,7 @@ Closes <!-- link to the ticket, such as https://linear.app/thylia/issue/AND-7. R
 
 ## Evidence
 
-<!-- What the reader can see without running anything. For a test: "See the videos in the comment of GitHub", and one line about how it failed on purpose. For other work: a link, a picture or the output that proves it. Not a list of what you did -->
+<!-- What the reader can see without running anything. For a test: the comment "Open the report with the videos", and one line about how it failed on purpose. For other work: a link, a picture or the output that proves it. Not a list of what you did -->
 
 ## What we learned
 
