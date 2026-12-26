@@ -5,13 +5,14 @@ type: feature
 
 # Appointments
 
-The appointment book of the salon. On the web, open it with **APPT BOOK** on the home page.
+The appointment book of the salon.
+Open it with **APPT BOOK** on the home page.
 The cases are in [specs/appointments.feature](../specs/appointments.feature).
 
 ## The book
 
 - Each technician has a column, and each row is 15 minutes. The first column, **Any Technician**, is for customers who do not mind who serves them.
-- A double click on a free slot starts a new appointment.
+- A double click on a free slot starts a new appointment. In the Android app, one tap on a slot is enough to see the message for a past day.
 - The arrows next to the date go to the day before or after.
 
 ## Rules
@@ -24,6 +25,12 @@ The cases are in [specs/appointments.feature](../specs/appointments.feature).
 
 - The names, the times and the slots are three separate tables, and the one with the slots starts with two invisible rows. So counting rows finds the wrong slot. The step "I try to book" already does it right, so use it.
 - A slot has a small label with its time, "Slot time: 10:00 AM". It appears when the mouse is over the slot.
+
+## Good to know for a test, on Android
+
+- A slot is no element of its own. The step "I try to book" taps where the column of the technician and the row of the time meet.
+- The arrows next to the date have no name, so the step finds them by their place.
+- On a day in the past, the book starts at 9 in the morning. On today, it starts near the time of now.
 
 ## Probably bugs
 

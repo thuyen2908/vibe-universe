@@ -47,14 +47,23 @@ We do not test it, but tests may need it before and after:
 - **Before:** stores, merchants, settings, employees and services. The Android and Windows apps also need an **activation code** to start. It is in the portal under Settings, Device Profiles, POS.
 - **After:** clean up what the test created.
 
-An activation code belongs to one POS profile and one device.
+An activation code belongs to one POS profile and one device, and is a secret, like a PIN.
 To get one, open the profile in the portal and look at **Device ID**:
 
-- **It is empty:** copy the activation code, and do not save.
-- **It has a value:** choose **Clear**, copy the new activation code, and save. Do not use the code that was there before.
+- **It is empty:** copy the activation code, and do not save. **Clear** is switched off then.
+- **It has a value:** choose **Clear**, copy the new code, and choose **Save**. The device that used the profile before is then signed out.
 
-So tests that run at the same time on two devices probably need a profile each. Nobody has tried it yet.
-The code is a secret, like a PIN.
+Our Android tests do this by themselves at the start of every run, so each kind of computer has a profile of its own:
+
+| Profile | Used by |
+| --- | --- |
+| POS-1 | Devin |
+| POS-2 | GitHub. Runs there wait for each other |
+| POS-3 | Everyone's own computer. Two people who test at the same time disturb each other |
+
+`POS_PROFILE=POS-1 mise run test:android` uses another one.
+The login of the merchant opens the portal too, but may not see the POS profiles.
+An account for one store with another role may be able to, and nobody has tried that yet.
 
 ## How the app behaves
 
@@ -64,7 +73,9 @@ We saw this while testing. It helps to write a test, but it is not a [rule](../.
 | --- | --- |
 | Web | A message, such as an error, disappears by itself after about 6 seconds |
 | Web | The home page shows its menu about 2 seconds before its data. It is ready when the technicians are there, and `waitForHome()` waits for them |
-| Android | It opens on its side, like a tablet, and first asks for the activation code. That field takes only digits |
+| Android | It opens on its side, like a tablet, and first asks for the activation code. That field takes only digits. After the activation it needs no sign-in |
+| Android | When a code is wrong or old, its message shows that code. So take no picture before the app is activated |
+| Android | On the home page, the technicians come last too. The code that opens the app waits for them |
 | Android | Buttons can be found by their text. Text fields have no name for tests yet, and the owner asks the developers for one |
 
 ## Words

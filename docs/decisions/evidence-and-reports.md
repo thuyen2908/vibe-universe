@@ -7,11 +7,30 @@ date: 2026-12-23
 # Evidence stays out of git
 
 - Each run gets its own Allure report, with both kinds of test in it.
-- In the cloud, reports will go to GitHub Pages. Until then, the report and the evidence are files of the run in GitHub Actions, for 90 days at most.
+- In the cloud, reports will go to GitHub Pages. Until then, the report and the evidence are files of the run in GitHub Actions, for 7 days.
+  Run the tests again to get new ones.
 - Locally, everything goes into `reports/`, which git ignores.
 
 Evidence in git would make the repo huge, and Linear [limits the size of files](../board.md#limits).
 Reports are public, because the repo is. So tests use only test stores with made-up customers, and a report never shows a password or a PIN.
+
+## See what a test does
+
+Every test leaves a video, also when it passes, so a person can check the work of an agent without running anything.
+
+1. Open the link in the comment "Open the report with the videos" of the pull request.
+   GitHub changes this comment after every run, so it always leads to the newest videos.
+   You have to be signed in to GitHub.
+2. Choose a platform and a case.
+   "Overview" has the steps, and "Attachments" has the video and the pictures.
+
+| Platform | The video shows |
+| --- | --- |
+| Web | The step of the test case at the bottom, and the mouse where it clicks. It starts after the sign-in, with a few seconds of loading |
+| Android | The app from its home page on, after the activation. It plays at half speed, names the step at the top, and marks every tap with a red circle |
+
+A video shows what a test does, but not that it can fail.
+So the pull request also says how the test failed on purpose.
 
 ## What a failed web test leaves
 
@@ -28,8 +47,21 @@ Reports are public, because the repo is. So tests use only test stores with made
 - **Only one run before is kept**, in `reports/web-before`. To run a failed case more than once, first copy its folder to another place in `reports/`.
 - **On GitHub**, a run uploads the files only after a search found none of our secrets in them. The search cannot read pictures, so nothing may film or photograph a login.
 
+## What a failed Android test leaves
+
+| File in `reports/android/files/<case>` | What it shows | On GitHub too? |
+| --- | --- | --- |
+| `what-happened.txt` | The steps, with the time of each one, and the error | Yes, and on the page of the run |
+| `video.mp4` | The app from its home page on | Yes |
+| `test-finished.png` | The screen at the end | Yes |
+
+When the app could not be activated, there is only the message of the app, because a picture would show the activation code.
+
+## Commands
+
 | Command | What it does |
 | --- | --- |
+| `mise run report` | Joins the newest results of all platforms in `reports/` to one report, `reports/report` |
 | `mise run evidence:download 14` | Gets the files of the last failed run of pull request 14 into `reports/github`. It also takes the number of a run |
 | `mise run evidence:trace` | Reads the newest trace as text, for agents. Add `console` or `requests --failed` for more |
 | `mise run evidence:show` | Opens the newest trace in a window. Needs Chrome or Edge on the computer |
@@ -41,10 +73,9 @@ Everything is in the one folder `reports/`, whichever tool made it. Tools sugges
 
 ## How the report will look
 
-Not built yet.
-
-One run makes one report, for all platforms together.
-Allure calls a platform an [environment](https://allurereport.org/docs/environments), so a reader can look at everything, or choose only Web, Android or Windows.
+One run on GitHub makes one report for all platforms together. The last job of "Tests" joins the results, and the report is a file of the run, called `galaxy-access.html`.
+GitHub Pages is not built yet.
+Allure calls a platform an [environment](https://allurereport.org/docs/environments), and `apps/galaxy-access/allurerc.mjs` names them.
 A case with the same name on three platforms shows up as one case with three results.
 
 ```mermaid

@@ -14,7 +14,7 @@ const sdk =
 
 export const reports = resolve(import.meta.dirname, "../../../reports/android");
 
-const adbProgram = join(sdk, "platform-tools", "adb");
+export const adbProgram = join(sdk, "platform-tools", "adb");
 
 export async function adb(...args: string[]): Promise<string> {
   // An emulator that hangs must not keep us waiting forever. Installing the app can take a minute on a busy computer.

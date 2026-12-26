@@ -60,6 +60,7 @@ export const test = base.extend<{ notes: Notes }, { store: Store; signIn: SignIn
       const notes = new Notes(store.secrets);
       await watch(page, notes);
       await use(notes);
+      await page.waitForTimeout(1500); // So that a person can read the last screen in the video.
       if (testInfo.status === testInfo.expectedStatus) return;
       const file = testInfo.outputPath("what-happened.txt");
       notes.save(file, testInfo.titlePath.slice(1).join(", "), testInfo.error?.message ?? "");

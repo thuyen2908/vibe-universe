@@ -27,9 +27,9 @@ Versions are in `mise.toml` and the `package.json` files.
 | fnox | Keeps secrets encrypted in the repo | One file for people, GitHub and Devin, see [the decision](decisions/encrypted-secrets.md) | `fnox.toml`, `hk.pkl` |
 | CodeRabbit | Reviews pull requests with a high risk, and may approve them | Free for public repos. [Others we looked at](decisions/code-review.md#others-we-looked-at) | `.coderabbit.yaml` |
 | Kodus | Reviews every pull request once by itself | Has no limit, because we pay the AI model ourselves. See [the decision](decisions/code-review.md#kodus-for-every-pull-request) | `kodus-config.yml`, `.kody/rules` |
-| Playwright with playwright-bdd | Runs the test cases, and drives the browser | One text for all platforms, see [the decision](decisions/one-spec-for-all-platforms.md) | `mise run test:web`, `apps/galaxy-access/playwright.config.ts` |
-| Allure Report 3 | One report for all tests | Reads the results of every test tool here | `reports/web/report` |
-| Maestro, with Java | Coded tests for Android, later iOS. So far it only opens the app | One simple format for both. Installed by the task that needs it, see [the decision](decisions/one-spec-for-all-platforms.md#maestro-starts-once) | `mise run android:open` |
+| Playwright with playwright-bdd | Runs the test cases, and drives the browser | One text for all platforms, see [the decision](decisions/one-spec-for-all-platforms.md) | `mise run test:web`, `mise run test:android`, `apps/galaxy-access/playwright.config.ts` |
+| Allure Report 3 | One report for all tests | Reads the results of every test tool here | `mise run report` joins the platforms |
+| Maestro, with Java | Coded tests for Android, later iOS | One simple format for both. Installed by the task that needs it, see [the decision](decisions/one-spec-for-all-platforms.md#maestro-starts-once) | `mise run test:android`, `apps/galaxy-access/mobile/phone.ts` |
 | android-emulator-runner | Android in GitHub Actions | See [the decision](decisions/where-tests-run.md) | `.github/workflows/tests.yml` |
 | execa, fflate | Run other programs, and look inside app files | Small, and safe on Windows | `packages/app-files` |
 | grill-me, grilling | Skills that question a person until a plan is clear. Used for tickets in Backlog | By [Matt Pocock](https://github.com/mattpocock/skills), MIT. Copied unchanged from commit `688f28b`. To update, copy both folders again | `.agents/skills` |
@@ -45,8 +45,7 @@ Versions are in `mise.toml` and the `package.json` files.
 1. Devin: its signing key, then one small ticket.
 2. The report on GitHub Pages, with a start page that lists the runs, see [the design](decisions/evidence-and-reports.md#how-the-report-will-look). Remind the owner of this one.
 3. Midscene: the same case with AI, in the same report.
-4. Android: the first full test case. The app already opens on a Mac and in the "Tests" workflow.
-5. Windows: wait for the new app, find out how it is built, and start it on GitHub.
+4. Windows: wait for the new app, find out how it is built, and start it on GitHub.
 
 ## Chosen, not set up yet
 
