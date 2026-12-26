@@ -31,12 +31,14 @@ To change a tool, change the first lines of `packages/repo-setup/src/review.ts`,
 
 It is free for public repos, without a card, and its config is `.coderabbit.yaml`.
 A repo with less than 10 stars gets no review by itself, so our agents ask for it.
-Its [free limit](https://docs.coderabbit.ai/management/plans) is 1 to 10 reviews an hour, depending on the stars. We got about one.
+Its [free limit](https://docs.coderabbit.ai/management/plans) is 1 to 10 reviews an hour, depending on the stars.
+We got about one.
 A new account also starts with a trial of the paid plan, ours until 2027-01-08. Look then whether it still answers.
 
 ## Kodus, for every pull request
 
-It has no limit, because we pay the AI model with our own key from OpenRouter. Its config is `kodus-config.yml`, and it never approves.
+It has no limit, because we pay the AI model with our own key from OpenRouter.
+Its config is `kodus-config.yml`, and it never approves.
 We are on a trial of the paid plan until about 2027-01-01, and use it to compare two models:
 
 | Model | Reviews | After the trial |
@@ -55,8 +57,10 @@ The first comparison, all on the same version of [pull request 19](https://githu
 | Mistral 5 Flash | 3 | 1 | 0 | 3 minutes | $0.05 |
 
 Kodus also checks our own rules with Mistral, for about $0.06 to $0.10 per review.
-Mistral came last and could see the comments of the others, and one pull request proves little. So compare a few more before the trial ends.
-A model of the trial had three findings on another pull request, all wrong. So agents try a finding before they fix it.
+Mistral came last and could see the comments of the others, and one pull request proves little.
+So compare a few more before the trial ends.
+A model of the trial had three findings on another pull request, all wrong.
+So agents try a finding before they fix it.
 
 ## Others we looked at
 

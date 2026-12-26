@@ -62,7 +62,8 @@ These settings are not in the file:
 
 All models share one list under **Pin providers**, although you see it in each model.
 So a new model needs its host in that list, or none of its reviews can run.
-**Test** does not notice this, because it does not call the model. Look at the first review instead.
+**Test** does not notice this, because it does not call the model.
+Look at the first review instead.
 
 ## Who may write in the repo
 

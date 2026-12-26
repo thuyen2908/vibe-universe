@@ -61,7 +61,8 @@ Open a **draft** as long as one of these is true:
 When none is true any more, mark it ready with `gh pr ready <number>`.
 When one becomes true again, go back with `gh pr ready <number> --undo`.
 
-A draft tells people that they do not need to read it yet. Its ticket stays in In Progress, and the review tools skip it.
+A draft tells people that they do not need to read it yet.
+Its ticket stays in In Progress, and the review tools skip it.
 
 ## For agents
 
@@ -101,7 +102,8 @@ The risk is high when one answer is yes:
 | Does it change what an agent may do? | A rule in `AGENTS.md` about merging, secrets or stores |
 | Are you unsure about one of these? | |
 
-When every answer is no, the risk is low. A clearer sentence or a new link are such changes.
+When every answer is no, the risk is low.
+A clearer sentence or a new link are such changes.
 A small diff can still be a high risk, because one changed line can make a test useless.
 
 Write the decision under "How I checked it", with the reason:
@@ -124,7 +126,9 @@ The agent that opened the pull request does this without asking first:
    mise run review:ask <number> coderabbit
    ```
 
-   It waits for green checks and for a review that is already running, asks if the tool has not seen this version, and shows the findings. Kodus can take 20 minutes. CodeRabbit can take more than an hour when its limit is used up.
+   It waits for green checks and for a review that is already running, asks if the tool has not seen this version, and shows the findings.
+   Kodus can take 20 minutes.
+   CodeRabbit can take more than an hour when its limit is used up.
 
 3. Check each finding against the code and the ticket. They are opinions, not orders.
    Read [every part of the answer](#read-the-answer), not only the open threads.
@@ -171,7 +175,8 @@ Stop and call the person who gave you the ticket when one of these is true:
 - A finding would change the expected result of a test, a business rule, or something the ticket does not ask for.
 - `mise run review:ask` says that there was no answer.
 
-In a chat, tell them there. Otherwise write one comment on the pull request that mentions them, such as `@name`.
+In a chat, tell them there.
+Otherwise write one comment on the pull request that mentions them, such as `@name`.
 Say what you need from them, which options they have, and which one you would take.
 Set the pull request back to [draft](#draft-or-ready) when the work has to wait for the answer.
 
@@ -189,7 +194,9 @@ Then the agent merges it, always as one commit, and only the version that was ch
 gh pr merge <number> --squash --match-head-commit <commit>
 ```
 
-GitHub asks for an approval first. When only that is missing, the owner's agent adds `--admin`. Nobody else can.
+GitHub asks for an approval first.
+When only that is missing, the owner's agent adds `--admin`.
+Nobody else can.
 `--admin` switches off every other rule too, so look at the checks and the open threads right before, with `gh pr checks <number>` and `mise run review:show <number>`.
 
 **Some pull requests need a person who has seen the change.** A yes for the whole night does not cover them:
