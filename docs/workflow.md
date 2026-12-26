@@ -121,6 +121,7 @@ Git ignores `.scratch/`, and it disappears with the worktree.
 | `tmp/` | Everything else: downloads, scripts and output that you need once. Empty it when the ticket is done |
 
 - When `handoff.md` exists at the start of a session, read it first.
+- A script in `.scratch/tmp/` does not find the packages of an app by their name. Import them by their path, such as `../../apps/galaxy-access/node_modules/@playwright/test/index.mjs`.
 - Create a folder when you need it, and give files a name that says what they are.
 - What others need goes into a page, the ticket or the pull request, because nobody else sees `.scratch/`.
 - A saved sign-in of a browser is a secret. Remove it when you are done.
